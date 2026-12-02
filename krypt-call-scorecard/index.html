@@ -419,15 +419,13 @@ svg text { font-family: var(--font); }
 
   <section>
     <div class="sec-h"><h2>Metric nâng cao</h2><p>Trả lời câu tiếp theo khi một ô chuyển đỏ</p></div>
-    <div class="grid4">
+    <div class="grid3">
       <div class="card adv"><h4><span>A</span>Phân rã</h4><p class="ask">Xấu ở nhóm nào?</p>
         <ul><li>Platform và trình duyệt</li><li>Cặp platform (iOS↔Web…)</li><li>Phiên bản SDK, app build</li><li>Loại mạng: Wifi, 4G/5G, đổi mạng</li><li>Trạng thái app: mở, nền, đã tắt</li><li>Khu vực, merchant, thời lượng</li></ul></div>
       <div class="card adv"><h4><span>B</span>Nguyên nhân</h4><p class="ask">Vì sao xấu?</p>
         <ul><li>Phễu đổ chuông và phễu kết nối</li><li>Top mã lỗi</li><li>Bóc tách độ trễ, phần do onion</li><li>Nguyên nhân rớt, tỉ lệ tự hồi phục</li><li>Trao khoá thất bại, giải mã lỗi</li></ul></div>
       <div class="card adv"><h4><span>C</span>Hành vi người dùng</h4><p class="ask">Người dùng có cảm thấy xấu không?</p>
         <ul><li>Gọi lại ngay trong 60 giây</li><li>Cuộc gọi cực ngắn dưới 10 giây</li><li>Đánh giá sau cuộc gọi (lấy mẫu)</li><li>Thời lượng gọi trung bình</li></ul></div>
-      <div class="card adv"><h4><span>D</span>Độ tin cậy số liệu</h4><p class="ask">Con số này có đáng tin không?</p>
-        <ul><li>Độ phủ report hai đầu</li><li>Đối chiếu server với SDK</li><li>Report đến muộn</li><li>Cỡ mẫu và khoảng tin cậy</li></ul></div>
     </div>
   </section>
 
@@ -522,15 +520,9 @@ svg text { font-family: var(--font); }
     <div class="card" style="margin-top:16px"><div class="drill-h"><h3>Theo phiên bản</h3><p>Good Call Rate của từng bản trong kỳ, thang 90–100%, vạch đứt là sàn 95%</p></div><div class="ver" id="versions"></div></div>
   </section>
 
-  <section class="grid2">
-    <div>
-      <div class="sec-h"><h2>Hành vi người dùng</h2><p>Đo trên thiết bị, server không biết ai gọi ai</p></div>
-      <div class="grid2" id="behav"></div>
-    </div>
-    <div>
-      <div class="sec-h"><h2>Độ tin cậy số liệu</h2><p>Con số có đủ chắc để kết luận không</p></div>
-      <div class="grid2" id="trust"></div>
-    </div>
+  <section>
+    <div class="sec-h"><h2>Hành vi người dùng</h2><p>Đo trên thiết bị, server không biết ai gọi ai</p></div>
+    <div class="grid4" id="behav"></div>
   </section>
 </section>
 </main>
@@ -1164,13 +1156,6 @@ function renderBehav(s, sp, P, W) {
     { k: 'Thời lượng trung bình', f: x => x.durW / x.n, u: ' phút', d: 1, up: true, s: 'Gọi lâu hơn là tin hơn', i: 'Tín hiệu chậm: người dùng tin cuộc gọi thì nói lâu hơn. Giảm dần sau một bản app là dấu hiệu sớm họ đang chuyển sang app khác.' },
     { k: 'Đánh giá sau cuộc gọi', f: x => x.ratingSum / x.ratingN, u: ' ★', d: 2, up: true, s: 'Hỏi 2% cuộc gọi', i: 'Ý kiến trực tiếp duy nhất của người dùng. Chỉ hỏi 2% số cuộc để không làm phiền. Sao thấp chỉ ra lỗi mà máy không đo được.' }];
   $('#behav').innerHTML = B.map(b => `<div class="card tile"><span class="k">${b.k}<button class="info" type="button" aria-label="Vì sao cần: ${esc(b.i)}" data-tip="${esc(`<b>Vì sao cần</b><br>${b.i}`)}">i</button></span><div class="row"><span class="v num">${fmt(b.f(s), b.d)}${b.u}</span>${spark(sb.map(b.f))}</div><span class="s">${delta(b.f(s), b.f(sp), b.up, b.u === '%' ? 'điểm %' : b.u.trim(), b.d)} · ${b.s}</span></div>`).join('');
-  const cov = s.reports / s.n * 100, ci = 1.96 * Math.sqrt((M.gcr(s) / 100) * (1 - M.gcr(s) / 100) / s.n) * 100;
-  const T = [
-    { k: 'Độ phủ report hai đầu', v: fmt(cov, 1) + '%', st: cov >= 90 ? 'floor' : 'below', s: 'Cần ≥ 90% để kết luận' },
-    { k: 'Lệch server và SDK', v: fmt(s.mismatch / s.n * 100, 1) + '%', st: 'floor', s: 'Số cuộc hai nguồn khác nhau' },
-    { k: 'Report đến muộn', v: fmt(s.late / s.n * 100, 1) + '%', st: 'floor', s: 'Số liệu có thể đổi nhẹ' },
-    { k: 'Cỡ mẫu', v: fmtInt(s.n), st: s.n >= MIN_N ? 'floor' : 'na', s: `Sai số ±${fmt(ci, 2)} điểm %` }];
-  $('#trust').innerHTML = T.map(t => `<div class="card tile"><span class="k">${t.k}</span><div class="row"><span class="v num">${t.v}</span><span class="pill st-${t.st}"><i>${t.st === 'floor' ? '✓' : t.st === 'na' ? '·' : '✕'}</i>${t.st === 'floor' ? 'Ổn' : t.st === 'na' ? 'Ít mẫu' : 'Thấp'}</span></div><span class="s">${t.s}</span></div>`).join('');
 }
 
 /* ---------- Tabs & events ---------- */
