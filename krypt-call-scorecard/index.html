@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Krypt Call Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: bảng điều khiển đọc từ tóm tắt xuống chi tiết; tab giải thích là tài liệu một cột. */
+:root {
+  --bg: #f2f4f6; --surface: #ffffff; --surface-2: #f7f8fa;
+  --ink: #0f1720; --ink-2: #4a5563; --muted: #7c8592;
+  --line: #e1e5ea; --line-2: #c9d0d8;
+  --accent: #1d5a9e; --series-1: #2a78d6; --series-2: #eb6834;
+  --good: #0ca30c; --good-ink: #006300; --warn: #fab219; --warn-ink: #855700;
+  --crit: #d03b3b; --crit-ink: #ad2727;
+  --lead-bg: rgba(12,163,12,.24); --floor-bg: rgba(12,163,12,.09);
+  --below-bg: rgba(208,59,59,.17); --na-bg: rgba(124,133,146,.12); --warn-bg: rgba(250,178,25,.20);
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1014; --surface: #161b21; --surface-2: #1c2229;
+    --ink: #eef1f4; --ink-2: #b9c1cb; --muted: #838d99;
+    --line: #262d35; --line-2: #37414b;
+    --accent: #84b5ef; --series-1: #3987e5; --series-2: #d95926;
+    --good-ink: #46c946; --warn-ink: #f4b638; --crit-ink: #f07d7d;
+    --lead-bg: rgba(12,163,12,.34); --floor-bg: rgba(12,163,12,.13);
+    --below-bg: rgba(208,59,59,.30); --na-bg: rgba(131,141,153,.14); --warn-bg: rgba(250,178,25,.18);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1014; --surface: #161b21; --surface-2: #1c2229;
+  --ink: #eef1f4; --ink-2: #b9c1cb; --muted: #838d99;
+  --line: #262d35; --line-2: #37414b;
+  --accent: #84b5ef; --series-1: #3987e5; --series-2: #d95926;
+  --good-ink: #46c946; --warn-ink: #f4b638; --crit-ink: #f07d7d;
+  --lead-bg: rgba(12,163,12,.34); --floor-bg: rgba(12,163,12,.13);
+  --below-bg: rgba(208,59,59,.30); --na-bg: rgba(131,141,153,.14); --warn-bg: rgba(250,178,25,.18);
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+* { box-sizing: border-box; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 12px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 4px; }
+
+/* Header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.brand b { font-size: 16px; letter-spacing: -.01em; }
+.brand span { color: var(--muted); font-size: 13px; }
+.lock { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ink); color: var(--surface); align-self: center; }
+.lock svg { width: 12px; height: 12px; }
+.tabs { display: flex; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+.tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+
+main { padding-block: 20px 56px; }
+.panel { display: flex; flex-direction: column; gap: 28px; }
+
+/* Shared */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.sec-h h2 { font-size: 18px; }
+.sec-h p { color: var(--muted); font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .grid3, .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid2, .grid3, .grid4 { grid-template-columns: minmax(0, 1fr); } }
+
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill i { font-style: normal; font-size: 11px; }
+.st-lead { background: var(--lead-bg); color: var(--good-ink); }
+.st-floor { background: var(--floor-bg); color: var(--good-ink); }
+.st-below { background: var(--below-bg); color: var(--crit-ink); }
+.st-warn { background: var(--warn-bg); color: var(--warn-ink); }
+.st-na { background: var(--na-bg); color: var(--muted); }
+
+/* ===== Explain tab ===== */
+.intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: end; padding-block: 8px 4px; }
+.intro h1 { font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -.02em; font-weight: 700; }
+.intro p { color: var(--ink-2); font-size: 15px; max-width: 62ch; margin-top: 10px; }
+.intro .q { border-left: 3px solid var(--series-1); padding: 4px 0 4px 14px; color: var(--ink); font-size: 15px; }
+@media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); } }
+
+.ns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; }
+@media (max-width: 760px) { .ns { grid-template-columns: minmax(0, 1fr); } }
+.ns-def { font-size: 17px; font-weight: 600; margin-top: 6px; }
+.ns ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.ns .why { display: grid; gap: 10px; }
+.why dt { font-weight: 600; font-size: 13px; }
+.why dd { margin: 2px 0 0; color: var(--ink-2); }
+.thr { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+.sig h4 { font-size: 15px; margin-top: 4px; }
+.sig p { color: var(--ink-2); margin-top: 6px; font-size: 13px; }
+.sig .say { margin-top: 10px; font-size: 13px; color: var(--ink); font-style: italic; }
+
+.stage-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .stage-list { grid-template-columns: minmax(0, 1fr); } }
+.st-card { display: flex; flex-direction: column; gap: 10px; }
+.st-card header { display: flex; gap: 12px; align-items: flex-start; }
+.st-no { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font-weight: 700; font-size: 13px; }
+.st-card h3 { font-size: 16px; }
+.st-card .ask { color: var(--muted); font-size: 13px; }
+.kpi-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.kpi-t th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.kpi-t td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.kpi-t td + td, .kpi-t th + th { text-align: right; padding-left: 10px; white-space: nowrap; }
+.st-card .txt { color: var(--ink-2); font-size: 13px; }
+.st-card .txt b { color: var(--ink); font-weight: 600; }
+.linkbtn { align-self: flex-start; border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 13px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+
+.adv h4 { font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.adv h4 span { color: var(--muted); font-weight: 600; font-family: var(--mono); font-size: 12px; }
+.adv .ask { color: var(--ink-2); margin-top: 4px; font-size: 13px; }
+.adv ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.cad h4 { font-size: 15px; }
+.cad .who { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.cad p { margin-top: 8px; color: var(--ink-2); font-size: 13px; }
+.rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); }
+.rules b { color: var(--ink); }
+
+/* ===== Board tab ===== */
+.mockbar { display: flex; gap: 10px; align-items: center; background: var(--warn-bg); color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.mockbar b { color: var(--warn-ink); }
+.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 5px; cursor: pointer; color: var(--ink-2); font-weight: 500; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.period { color: var(--ink-2); font-size: 13px; margin-left: auto; }
+@media (max-width: 640px) { .period { margin-left: 0; width: 100%; } }
+
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 16px; }
+@media (max-width: 820px) { .summary { grid-template-columns: minmax(0, 1fr); } }
+.verdict { display: flex; flex-direction: column; gap: 10px; }
+.verdict .big { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.verdict .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.verdict ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); font-size: 13px; }
+.verdict .say { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; }
+.verdict .say b { color: var(--ink); }
+
+.hero { display: grid; gap: 12px; }
+.hero-top { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.hero-v { font-size: 46px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.hero-meta { display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); padding-bottom: 4px; }
+.delta-up { color: var(--good-ink); font-weight: 600; }
+.delta-dn { color: var(--crit-ink); font-weight: 600; }
+.delta-flat { color: var(--muted); font-weight: 600; }
+.scale { position: relative; height: 40px; margin-top: 4px; }
+.scale .track { position: absolute; left: 0; right: 0; top: 12px; height: 8px; border-radius: 4px; display: flex; overflow: hidden; gap: 2px; }
+.scale .track span { display: block; height: 100%; }
+.scale .mk { position: absolute; top: 4px; width: 3px; height: 24px; background: var(--ink); border-radius: 2px; transform: translateX(-50%); box-shadow: 0 0 0 2px var(--surface); }
+.scale .lb { position: absolute; top: 24px; font-size: 11px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+
+.signal { display: flex; flex-direction: column; gap: 6px; }
+.signal .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.signal h4 { font-size: 14px; }
+.signal .v { font-size: 18px; font-weight: 700; }
+.signal p { font-size: 12px; color: var(--ink-2); }
+
+.chart-card { padding: 16px 16px 8px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+.legend .swd { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+svg text { font-family: var(--font); }
+
+.stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+#stages, #explain-stages { display: grid; gap: 22px; }
+.sgroup { display: grid; gap: 10px; }
+.sg-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.sg-sub { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+@media (max-width: 900px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .stages { grid-template-columns: minmax(0, 1fr); } }
+.stage { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, box-shadow .15s; }
+.stage:hover { border-color: var(--line-2); }
+.stage[aria-pressed="true"] { border-color: var(--series-1); box-shadow: 0 0 0 1px var(--series-1); }
+.stage .hd { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.stage h4 { font-size: 15px; }
+.stage .ask { font-size: 12px; color: var(--muted); }
+.krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.krow .nm { font-size: 12px; color: var(--ink-2); }
+.krow .val { font-size: 18px; font-weight: 700; }
+.krow .th { font-size: 11px; color: var(--muted); }
+.krow .sp { grid-row: span 2; }
+
+.drill { margin-top: 12px; }
+.drill-h { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 14px; }
+.drill-h h3 { font-size: 16px; }
+.drill-h p { color: var(--muted); font-size: 13px; }
+.drill h5 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.note { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+
+.bars { display: grid; gap: 6px; }
+.bar { display: grid; grid-template-columns: minmax(90px, 38%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
+.bar .lbl { color: var(--ink-2); overflow-wrap: anywhere; }
+.bar .tr { height: 10px; background: var(--surface-2); border-radius: 0 4px 4px 0; position: relative; }
+.bar .fl { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar .fl.hl { background: var(--series-2); }
+.bar .vl { text-align: right; min-width: 64px; }
+
+.stack { display: flex; height: 30px; gap: 2px; border-radius: 4px; overflow: hidden; }
+.stack span { display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink); background: var(--line-2); white-space: nowrap; overflow: hidden; }
+.stack span.hl { background: var(--series-1); color: #fff; font-weight: 600; }
+.stack-lg { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 12px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.stack-lg b { color: var(--ink); font-weight: 600; }
+
+.vbars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 16px; }
+.vbars > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
+.vbars .c { width: 100%; max-width: 46px; background: var(--series-1); border-radius: 4px 4px 0 0; }
+.vbars .c.lo { background: var(--line-2); }
+.vbars .x { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.vbars .t { font-size: 11px; color: var(--ink-2); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; }
+.stat .k { font-size: 12px; color: var(--ink-2); }
+.stat .v { font-size: 18px; font-weight: 700; }
+.stat .s { font-size: 11px; color: var(--muted); }
+
+.tbl-wrap { overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; width: 100%; }
+.heat th { font-weight: 500; color: var(--muted); padding: 4px 6px; text-align: center; white-space: nowrap; font-size: 11px; }
+.heat th.rh { text-align: left; color: var(--ink); font-size: 12px; font-weight: 600; }
+.heat th.rh.sub { font-weight: 400; color: var(--ink-2); padding-left: 16px; }
+.heat td { text-align: center; padding: 6px 4px; border-radius: 4px; min-width: 46px; font-variant-numeric: tabular-nums; }
+.heat td.st-lead, .heat td.st-floor { color: var(--ink); }
+.heat td.st-below { color: var(--ink); font-weight: 600; }
+.heat td.st-na { color: var(--muted); }
+.keyrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: var(--ink-2); }
+.keyrow span { display: inline-flex; align-items: center; gap: 5px; }
+.keyrow i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.ver { display: grid; gap: 14px; }
+.ver-p h5 { font-size: 13px; margin: 0 0 6px; }
+.vrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) 70px minmax(120px, auto); gap: 10px; align-items: center; font-size: 13px; padding: 3px 0; }
+@media (max-width: 560px) { .vrow { grid-template-columns: 56px minmax(0, 1fr) 60px; } .vrow .vd { grid-column: 1 / -1; } }
+.vtrack { position: relative; height: 18px; }
+.vtrack .ax { position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--line); }
+.vtrack .fz { position: absolute; top: 3px; height: 12px; border-left: 1px dashed var(--muted); }
+.vtrack .pt { position: absolute; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--series-1); transform: translateX(-50%); box-shadow: 0 0 0 2px var(--surface); }
+.vtrack .pt.bad { background: var(--crit); }
+.vd { font-size: 12px; }
+
+.tile { display: grid; gap: 4px; }
+.tile .k { font-size: 12px; color: var(--ink-2); }
+.tile .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.tile .v { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.tile .s { font-size: 12px; color: var(--muted); }
+
+
+.dsum { display: grid; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.dsum-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.dsum-h h3 { font-size: 17px; }
+.dsum-p { color: var(--muted); font-size: 13px; margin-left: auto; }
+.dsum p { color: var(--ink-2); max-width: 90ch; }
+.dsum p b { color: var(--ink); }
+.dsum .lead-line { font-size: 15px; color: var(--ink); }
+.dsum .todo { color: var(--ink); font-weight: 600; background: var(--surface-2); border-radius: 8px; padding: 8px 12px; margin-top: 4px; }
+.dbody { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 820px) { .dbody { grid-template-columns: minmax(0, 1fr); } }
+.dbody h5 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.own { display: grid; }
+.orow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(50px, 26%) 60px 44px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+.orow.oh { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding-bottom: 2px; }
+.orow.oh span:nth-child(n+3), .orow .num { text-align: right; }
+.orow.grp { font-weight: 600; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+.orow.it .nm { padding-left: 14px; color: var(--ink-2); }
+.orow.it { cursor: default; }
+.orow.it:hover .nm { color: var(--ink); }
+.otr { height: 8px; background: var(--surface-2); border-radius: 0 4px 4px 0; display: block; }
+.ofl { display: block; height: 100%; min-width: 2px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.ofl.lt { opacity: .5; }
+@media (max-width: 480px) { .orow { grid-template-columns: minmax(0, 1fr) 56px 40px; } .orow .otr, .orow.oh span:nth-child(2) { display: none; } }
+.hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.hero2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.hb { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.hb + .hb { border-left: 1px solid var(--line); padding-left: 16px; }
+.hb .ask { font-size: 12px; color: var(--muted); }
+@media (max-width: 560px) { .hero2 { grid-template-columns: minmax(0, 1fr); } .hb + .hb { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; } }
+.ch-t { margin: 0 0 4px; font-size: 14px; }
+.formula { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 8px 10px; border-radius: 6px; margin-top: 10px; overflow-wrap: anywhere; }
+.ns ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.calc { display: grid; gap: 14px; }
+.calc h4 { font-size: 14px; }
+.calc p { color: var(--ink-2); }
+.calc table { border-collapse: collapse; font-size: 13px; width: 100%; }
+.calc th, .calc td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.calc th { font-weight: 500; color: var(--muted); font-size: 12px; }
+.calc td.num, .calc th.num { text-align: right; }
+.vcount { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 8px; }
+.vc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.vc-row > div { display: grid; gap: 1px; min-width: 0; }
+.vc-row b { font-size: 18px; font-weight: 700; }
+.vc-row span { font-size: 13px; color: var(--ink); }
+.vc-row small { font-size: 11px; color: var(--muted); line-height: 1.35; }
+.vcount p { font-size: 12px; color: var(--muted); }
+@media (max-width: 480px) { .vc-row { grid-template-columns: minmax(0, 1fr); } }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; max-width: 260px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+#tip b { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="lock" aria-hidden="true"><svg viewBox="0 0 12 12"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>
+      <b>Krypt Call</b><span>Scorecard chất lượng cuộc gọi E2EE</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Chọn trang">
+      <button role="tab" id="tab-explain" aria-controls="p-explain" aria-selected="true">Vì sao cần đo</button>
+      <button role="tab" id="tab-board" aria-controls="p-board" aria-selected="false">Scorecard</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= TAB 1 ================= -->
+<section id="p-explain" class="wrap panel" role="tabpanel" aria-labelledby="tab-explain">
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Khung metric cho Product Owner</div>
+      <h1>Cuộc gọi của Krypt đã đủ tốt và đủ ổn định để bán chưa?</h1>
+      <p>Scorecard trả lời câu hỏi đó bằng hai con số chính, bốn tín hiệu ổn định và các nhóm chỉ số theo hành trình cuộc gọi. Mỗi con số ứng với một câu khách hàng sẽ hỏi.</p>
+    </div>
+    <p class="q">Câu PO muốn nói được: “30 ngày qua, 98 trên 100 cuộc gọi là cuộc gọi tốt, ngày nào cũng đạt chuẩn, trên mọi platform, và 100% cuộc gọi được mã hoá đầu cuối.”</p>
+  </div>
+
+  <section>
+    <div class="sec-h"><h2>Hai con số chính</h2><p>Trước khi nhấc máy và sau khi nhấc máy</p></div>
+    <div class="card ns" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">1 · Đổ chuông thành công</div>
+        <p class="ns-def">% cuộc gọi đi làm máy người nhận reo trong vòng 5 giây.</p>
+        <p style="color:var(--ink-2);margin-top:8px">Mỗi cuộc gọi đi nhận đúng một nhãn:</p>
+        <ul>
+          <li><b>Reo kịp</b> ✓: máy người nhận reo trong ≤ 5 giây</li>
+          <li><b>Reo chậm</b> ✕: có reo nhưng sau 5 giây</li>
+          <li><b>Không reo</b> ✕: người gọi chờ quá 5 giây mà máy kia không reo</li>
+          <li><b>Không tính</b>: người gọi tự tắt trong 5 giây đầu (bấm nhầm, đổi ý) khi máy kia chưa kịp reo, hoặc người nhận đang bận với cuộc gọi khác</li>
+        </ul>
+        <p class="formula">Đổ chuông thành công = Reo kịp / (Reo kịp + Reo chậm + Không reo)</p>
+        <div class="thr"><span class="pill st-floor"><i>✓</i> Sàn bán được 98%</span><span class="pill st-lead"><i>★</i> Dẫn đầu 99,5%</span></div>
+      </div>
+      <dl class="why">
+        <div><dt>Vì sao PO cần</dt><dd>Good Call Rate chỉ đếm cuộc đã nhấc máy. Cuộc gọi không tới được người nhận không bao giờ xuất hiện trong đó, nên cần con số thứ hai.</dd></div>
+        <div><dt>Vì sao reo chậm cũng là thất bại</dt><dd>Chờ quá 5 giây người gọi nghĩ app hỏng và cúp máy. Với người gọi, reo chậm gần như không reo.</dd></div>
+        <div><dt>Vì sao 5 giây</dt><dd>Đủ cho push đánh thức app trong điều kiện bình thường. Mục tiêu dẫn đầu là 95 trên 100 cuộc reo trong 3 giây.</dd></div>
+        <div><dt>Đo ở đâu</dt><dd>Trên máy người gọi, từ lúc bấm gọi tới lúc nhận tín hiệu máy kia đang reo. Người nhận có nhiều thiết bị thì lấy máy reo sớm nhất.</dd></div>
+      </dl>
+    </div>
+    <div class="card ns">
+      <div>
+        <div class="eyebrow">2 · Good Call Rate</div>
+        <p class="ns-def">% cuộc gọi đã nhấc máy mà trở thành một cuộc gọi tốt.</p>
+        <p style="color:var(--ink-2);margin-top:8px">Một cuộc gọi tốt phải đạt <b>cùng lúc</b> cả 5 điều kiện:</p>
+        <ol>
+          <li>Hai bên nghe được nhau trong ≤ 3 giây sau khi nhấc máy</li>
+          <li>Được mã hoá đầu cuối (E2EE) suốt cuộc gọi</li>
+          <li>Không bị rớt: người dùng chủ động cúp máy</li>
+          <li>Nghe rõ trong ít nhất 90% thời lượng</li>
+          <li>Không mất tiếng một chiều</li>
+        </ol>
+        <div class="thr"><span class="pill st-floor"><i>✓</i> Sàn bán được 95%</span><span class="pill st-lead"><i>★</i> Dẫn đầu 98%</span></div>
+      </div>
+      <dl class="why">
+        <div><dt>Vì sao PO cần</dt><dd>Khách hàng và đội sales không đọc 20 chỉ số. Họ cần một câu: “98 trên 100 cuộc gọi là cuộc gọi tốt.”</dd></div>
+        <div><dt>Vì sao khó tô vẽ</dt><dd>Trượt một điều kiện là cuộc gọi bị tính không tốt. Một chỉ số đẹp không che được chỉ số xấu.</dd></div>
+        <div><dt>Vì sao không tính cuộc bị từ chối</dt><dd>Từ chối hay không bắt máy là hành vi người dùng, không phải chất lượng sản phẩm.</dd></div>
+        <div><dt>Nếu không có</dt><dd>Mỗi team báo một con số đẹp riêng. Kỹ thuật báo “uptime 99,9%” trong khi người dùng kêu “gọi không được”.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Bốn tín hiệu ổn định</h2><p>Khách hàng doanh nghiệp hỏi “có tốt đều không”, không chỉ “có tốt không”</p></div>
+    <div class="grid4">
+      <div class="card sig"><div class="eyebrow">Mức</div><h4>Hai con số chính đạt sàn</h4><p>Đổ chuông thành công ≥ 98% và Good Call Rate ≥ 95%. Điều kiện tối thiểu để nói sản phẩm đạt chuẩn.</p><p class="say">“Chất lượng đạt chuẩn.”</p></div>
+      <div class="card sig"><div class="eyebrow">Đều</div><h4>Số ngày đạt sàn</h4><p>Một ngày trượt khi một trong hai con số dưới sàn. Tối đa 10% số ngày trượt. Trung bình đẹp có thể che vài ngày rất tệ, và khách hàng nhớ ngày tệ.</p><p class="say">“29/30 ngày qua đều đạt chuẩn.”</p></div>
+      <div class="card sig"><div class="eyebrow">Rộng</div><h4>Platform yếu nhất cũng đạt</h4><p>Lấy platform kém nhất ở cả hai con số, không lấy trung bình. Một platform kém là một nhóm người dùng bị bỏ rơi.</p><p class="say">“Tốt trên Web, iOS, Android và Desktop.”</p></div>
+      <div class="card sig"><div class="eyebrow">Bền</div><h4>Release không làm xấu đi</h4><p>Bản mới không được kém bản trước quá 0,5 điểm % ở con số nào. Chứng minh team làm chủ sản phẩm.</p><p class="say">“Mỗi bản cập nhật đều được kiểm soát chất lượng.”</p></div>
+    </div>
+    <div class="card" style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <span class="eyebrow">Kết luận</span>
+      <span class="pill st-lead"><i>●</i> Ổn định: đạt cả 4</span>
+      <span class="pill st-warn"><i>●</i> Đang cải thiện: Mức đạt, tín hiệu khác trượt</span>
+      <span class="pill st-below"><i>●</i> Chưa ổn định: Mức không đạt</span>
+      <span class="pill st-na"><i>●</i> Chưa đủ tin cậy: độ phủ report dưới 90%</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Các nhóm chỉ số</h2><p>Hai con số chính cho biết tốt hay không. Các nhóm chỉ số cho biết hỏng ở đâu.</p></div>
+    <div id="explain-stages"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Metric nâng cao</h2><p>Trả lời câu tiếp theo khi một ô chuyển đỏ</p></div>
+    <div class="grid4">
+      <div class="card adv"><h4><span>A</span>Phân rã</h4><p class="ask">Xấu ở nhóm nào?</p>
+        <ul><li>Platform và trình duyệt</li><li>Cặp platform (iOS↔Web…)</li><li>Phiên bản SDK, app build</li><li>Loại mạng: Wifi, 4G/5G, đổi mạng</li><li>Trạng thái app: mở, nền, đã tắt</li><li>Khu vực, merchant, thời lượng</li></ul></div>
+      <div class="card adv"><h4><span>B</span>Nguyên nhân</h4><p class="ask">Vì sao xấu?</p>
+        <ul><li>Phễu đổ chuông và phễu kết nối</li><li>Top mã lỗi</li><li>Bóc tách độ trễ, phần do onion</li><li>Nguyên nhân rớt, tỉ lệ tự hồi phục</li><li>Trao khoá thất bại, giải mã lỗi</li></ul></div>
+      <div class="card adv"><h4><span>C</span>Hành vi người dùng</h4><p class="ask">Người dùng có cảm thấy xấu không?</p>
+        <ul><li>Gọi lại ngay trong 60 giây</li><li>Cuộc gọi cực ngắn dưới 10 giây</li><li>Đánh giá sau cuộc gọi (lấy mẫu)</li><li>Thời lượng gọi trung bình</li></ul></div>
+      <div class="card adv"><h4><span>D</span>Độ tin cậy số liệu</h4><p class="ask">Con số này có đáng tin không?</p>
+        <ul><li>Độ phủ report hai đầu</li><li>Đối chiếu server với SDK</li><li>Report đến muộn</li><li>Cỡ mẫu và khoảng tin cậy</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Nhịp theo dõi</h2><p>Mỗi người xem đúng thứ mình cần</p></div>
+    <div class="grid3">
+      <div class="card cad"><div class="eyebrow">Ngày</div><h4>Hôm qua có gì bất thường?</h4><p class="who">Engineering, on-call</p><p>So với trung bình 7 ngày trước. Phát hiện sự cố trước khi khách hàng phát hiện.</p></div>
+      <div class="card cad"><div class="eyebrow">Tuần</div><h4>Tuần này tốt lên hay xấu đi, vì sao?</h4><p class="who">Product Owner</p><p>Xu hướng, xếp hạng platform, tác động của release. Quyết định tuần sau sửa gì trước.</p></div>
+      <div class="card cad"><div class="eyebrow">Tháng</div><h4>Bán được chưa?</h4><p class="who">PO, lãnh đạo, sales</p><p>Kết luận 4 tín hiệu, % ngày đạt, xu hướng 6 tháng. Con số đủ chắc để đưa vào tài liệu bán hàng.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Cách tính theo ngày, tuần, tháng</h2><p>Chấm từng cuộc gọi, rồi cộng dồn trong kỳ</p></div>
+    <div class="card calc">
+      <div><h4>Bước 1 · Chấm từng cuộc gọi</h4><p>Mỗi cuộc gọi nhận một kết luận: reo kịp hay không, có vào mẫu số Good Call Rate không, tốt hay không, nhóm chỉ số nào trượt và vì sao.</p></div>
+      <div><h4>Bước 2 · Gán cuộc gọi vào một ngày</h4><p>Theo giờ Việt Nam, ngày server nhận dữ liệu đầu tiên của cuộc gọi. Report gửi bù sau crash mang theo thời gian đã trôi qua, nên vẫn về đúng ngày của cuộc gọi.</p></div>
+      <div><h4>Bước 3 · Cộng dồn, không lấy trung bình</h4>
+        <p class="formula">Tỉ lệ của kỳ = Tổng số cuộc đạt trong kỳ / Tổng số cuộc trong mẫu số của kỳ</p>
+        <p style="margin-top:8px">Chỉ số dạng p95 tính trên toàn bộ cuộc gọi trong kỳ, không lấy trung bình p95 của từng ngày.</p>
+        <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th></th><th class="num">Số cuộc</th><th class="num">Cuộc tốt</th><th class="num">Tỉ lệ</th></tr></thead><tbody>
+          <tr><td>Thứ Hai</td><td class="num">1.000</td><td class="num">950</td><td class="num">95%</td></tr>
+          <tr><td>Thứ Ba (ít người gọi)</td><td class="num">100</td><td class="num">80</td><td class="num">80%</td></tr>
+          <tr><td><b>Cộng dồn (đúng)</b></td><td class="num">1.100</td><td class="num">1.030</td><td class="num"><b>93,6%</b></td></tr>
+          <tr><td>Trung bình hai tỉ lệ (sai)</td><td class="num"></td><td class="num"></td><td class="num">87,5%</td></tr>
+        </tbody></table></div></div>
+      <div><h4>Bước 4 · Kỳ và so sánh</h4>
+        <div class="tbl-wrap"><table><thead><tr><th></th><th>Kỳ đang xem</th><th>So với</th><th>Tín hiệu Đều xét</th></tr></thead><tbody>
+          <tr><td><b>Ngày</b></td><td>Hôm qua, 00:00–24:00</td><td>Cộng dồn 7 ngày trước đó</td><td>7 ngày gần nhất, tối đa 1 ngày trượt</td></tr>
+          <tr><td><b>Tuần</b></td><td>Thứ Hai tới Chủ nhật</td><td>Tuần trước nữa</td><td>7 ngày trong tuần, tối đa 1 ngày trượt</td></tr>
+          <tr><td><b>Tháng</b></td><td>Tháng lịch</td><td>Tháng trước</td><td>Các ngày trong tháng, tối đa 3 ngày trượt</td></tr>
+        </tbody></table></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Quy tắc đọc số</h2></div>
+    <div class="card">
+      <ul class="rules">
+        <li><b>Đủ mẫu mới chấm điểm.</b> Ô dưới 300 cuộc gọi hiện màu xám “chưa đủ mẫu”, không tô xanh hay đỏ.</li>
+        <li><b>Lịch cố định.</b> Tuần từ thứ Hai tới Chủ nhật, tháng theo lịch. Số của tháng 11 không đổi khi xem lại vào tháng 12.</li>
+        <li><b>Độ phủ thấp thì không kết luận.</b> Cuộc gọi lỗi nặng thường không gửi được report, nên độ phủ thấp làm số đẹp giả.</li>
+        <li><b>E2EE không có mức “tạm được”.</b> Một cuộc gọi thông tiếng mà không mã hoá là sự cố bảo mật, chặn kết luận “Ổn định”.</li>
+        <li><b>Nói trước về độ trễ.</b> Onion relay làm tiếng chậm hơn app thường. Sàn 400 ms theo ITU-T G.114 là cái giá có chủ đích cho privacy.</li>
+      </ul>
+    </div>
+  </section>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section id="p-board" class="wrap panel" role="tabpanel" aria-labelledby="tab-board" hidden>
+  <div class="mockbar"><b>Bản mock</b><span>Số liệu giả lập 01/06–30/11/2026 để duyệt layout và định nghĩa, không phải số liệu thật.</span></div>
+
+  <div class="filters">
+    <div class="seg" id="f-view" role="group" aria-label="Nhịp xem">
+      <button data-v="day">Ngày</button><button data-v="week">Tuần</button><button data-v="month">Tháng</button>
+    </div>
+    <div class="seg" id="f-plat" role="group" aria-label="Platform">
+      <button data-v="all">Tất cả</button><button data-v="web">Web</button><button data-v="ios">iOS</button><button data-v="android">Android</button><button data-v="desktop">Desktop</button>
+    </div>
+    <div class="period" id="period"></div>
+  </div>
+
+  <div class="summary">
+    <div class="card verdict" id="verdict"></div>
+    <div class="card hero" id="hero"></div>
+  </div>
+  <div class="grid4" id="signals"></div>
+
+  <section>
+    <div class="sec-h"><h2>Theo thời gian</h2><p id="trend-sub"></p></div>
+    <div class="grid2">
+      <div class="card chart-card"><h5 class="ch-t">Đổ chuông thành công</h5><div class="legend" id="trend-legend-r"></div><div id="trend-r"></div></div>
+      <div class="card chart-card"><h5 class="ch-t">Good Call Rate</h5><div class="legend" id="trend-legend"></div><div id="trend"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Các nhóm chỉ số</h2><p>Bấm vào một thẻ để xem nguyên nhân</p></div>
+    <div id="stages"></div>
+    <div class="card drill" id="drill"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Theo platform</h2><p>Tín hiệu Rộng và Bền</p></div>
+    <div class="grid2">
+      <div class="card"><h5 style="margin:0 0 8px;font-size:13px" id="heat-title">Good Call Rate theo platform</h5><div class="tbl-wrap" id="heat"></div>
+        <div class="keyrow"><span><i class="st-lead" style="background:var(--lead-bg)"></i>★ Dẫn đầu ≥ 98%</span><span><i style="background:var(--floor-bg)"></i>✓ Đạt sàn ≥ 95%</span><span><i style="background:var(--below-bg)"></i>✕ Dưới sàn</span><span><i style="background:var(--na-bg)"></i>· Chưa đủ mẫu</span></div></div>
+      <div class="card"><h5 style="margin:0 0 8px;font-size:13px">Cặp platform · người gọi (hàng) → người nghe (cột)</h5><div class="tbl-wrap" id="pairs"></div>
+        <p class="note">Lỗi kiểu codec hay mất tiếng một chiều thường chỉ xuất hiện ở một vài cặp.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="drill-h"><h3>Theo phiên bản</h3><p>Good Call Rate của từng bản trong kỳ, thang 90–100%, vạch đứt là sàn 95%</p></div><div class="ver" id="versions"></div></div>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <div class="sec-h"><h2>Hành vi người dùng</h2><p>Đo trên thiết bị, server không biết ai gọi ai</p></div>
+      <div class="grid2" id="behav"></div>
+    </div>
+    <div>
+      <div class="sec-h"><h2>Độ tin cậy số liệu</h2><p>Con số có đủ chắc để kết luận không</p></div>
+      <div class="grid2" id="trust"></div>
+    </div>
+  </section>
+</section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const nfCache = {};
+const fmt = (v, d = 1) => (nfCache[d] ||= new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d })).format(v);
+const fmtInt = v => new Intl.NumberFormat('vi-VN').format(Math.round(v));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const range = n => Array.from({ length: n }, (_, i) => i);
+
+/* ---------- Định nghĩa ---------- */
+const PLATFORMS = [
+  { id: 'web', name: 'Web' }, { id: 'ios', name: 'iOS' },
+  { id: 'android', name: 'Android' }, { id: 'desktop', name: 'Desktop' }];
+const PNAME = Object.fromEntries(PLATFORMS.map(p => [p.id, p.name]));
+const GCR = { floor: 95, lead: 98 };
+const RING = { floor: 98, lead: 99.5 };
+const MIN_N = 300;
+
+const GROUPS = [
+  { title: 'Trước khi nhấc máy', sub: 'Đổ chuông thành công', ids: [1] },
+  { title: 'Sau khi nhấc máy', sub: 'Good Call Rate', ids: [2, 3, 4, 6] },
+  { title: 'Khác', sub: 'Không tính vào hai con số chính', ids: [5] }];
+const groupOf = id => GROUPS.find(g => g.ids.includes(id));
+const groupsHtml = (fn, cls) => GROUPS.map(g => `<div class="sgroup"><div class="sg-h"><span class="eyebrow">${g.title}</span><span class="sg-sub">${g.sub}</span></div><div class="${cls}">${g.ids.map(id => fn(STAGES.find(x => x.id === id))).join('')}</div></div>`).join('');
+const STAGES = [
+  { id: 1, name: 'Đổ chuông', ask: 'Gọi đi thì máy kia có reo kịp không?',
+    why: '<b>Lời phàn nàn số 1</b> của app gọi điện là “máy tôi không reo”. Người dùng không biết có cuộc gọi nên không báo lỗi, họ chỉ lặng lẽ chuyển sang app khác. Reo sau 5 giây cũng tính là thất bại, vì người gọi thường đã cúp máy.',
+    skip: 'Sản phẩm trông tốt vì các cuộc đã kết nối đều ổn, trong khi đang mất người dùng ngay từ cửa vào.' },
+  { id: 2, name: 'Kết nối', ask: 'Nhấc máy rồi có nói được không?',
+    why: 'Nhấc máy mà im lặng là trải nghiệm tệ nhất. Chờ quá 3 giây người dùng bắt đầu “alo alo” rồi cúp máy.',
+    skip: 'Không phân biệt được “người dùng không muốn nghe máy” với “sản phẩm không cho họ nói chuyện”.' },
+  { id: 3, name: 'Nghe rõ', ask: 'Tiếng có rõ, có trễ không?',
+    why: 'Cảm nhận trực tiếp về chất lượng. Onion relay chắc chắn làm tiếng chậm hơn app thường, nên PO phải biết <b>chậm bao nhiêu</b> và còn trong mức chấp nhận (≤ 400 ms, ITU-T G.114) hay không.',
+    skip: 'Khách hàng tự phát hiện độ trễ và coi là lỗi, thay vì nghe PO giải thích đó là đánh đổi cho privacy.' },
+  { id: 4, name: 'Giữ được cuộc gọi', ask: 'Đang nói có bị rớt không?',
+    why: 'Rớt giữa chừng khó chịu hơn không gọi được, vì người dùng đã đầu tư vào cuộc nói chuyện. Với khách B2B, một cuộc rớt có thể là mất một giao dịch.',
+    skip: 'Không thấy vấn đề khi người dùng di chuyển, đổi wifi sang 4G, hoặc ở vùng mạng yếu.' },
+  { id: 5, name: 'Điều khiển đúng ý', ask: 'Bấm mute, cúp máy có đúng không?',
+    why: 'Lỗi <b>phá niềm tin</b>: mute mà bên kia vẫn nghe, cúp máy mà bên kia vẫn trong cuộc, nhấc ở điện thoại mà laptop vẫn reo. Với sản phẩm bán bằng privacy, mute hỏng là sự cố privacy.',
+    skip: 'Lỗi hiếm nên không hiện trong số trung bình, nhưng mỗi lần xảy ra là một câu chuyện xấu.' },
+  { id: 6, name: 'An toàn', ask: 'Cuộc gọi có thật sự được mã hoá?',
+    why: '<b>Lý do khách hàng mua Krypt.</b> Các chỉ số khác đối thủ cũng có, còn chỉ số này là lời hứa cốt lõi và phải chứng minh bằng số liệu.',
+    skip: 'Không có mức “tạm được”: một cuộc gọi không mã hoá là đã phá lời hứa, cần xử lý ngay.' }];
+
+const KPIS = [
+  { id: 'ring', stage: 1, name: 'Đổ chuông thành công (reo trong ≤ 5 s)', unit: '%', dir: 'up', floor: 98, lead: 99.5, d: 1 },
+  { id: 'conn', stage: 2, name: 'Nhấc máy và nói được', unit: '%', dir: 'up', floor: 98, lead: 99.5, d: 1 },
+  { id: 'a2a', stage: 2, name: 'Nhấc máy tới nghe tiếng p95', unit: 's', dir: 'down', floor: 3, lead: 1.5, d: 1 },
+  { id: 'qgood', stage: 3, name: 'Cuộc gọi nghe rõ', unit: '%', dir: 'up', floor: 95, lead: 98, d: 1 },
+  { id: 'lat', stage: 3, name: 'Độ trễ một chiều p95', unit: 'ms', dir: 'down', floor: 400, lead: 250, d: 0 },
+  { id: 'drop', stage: 4, name: 'Cuộc gọi bị rớt', unit: '%', dir: 'down', floor: 2, lead: 0.5, d: 2 },
+  { id: 'ctrl', stage: 5, name: 'Cuộc có sự cố điều khiển', unit: '%', dir: 'down', floor: 0.5, lead: 0, d: 2 },
+  { id: 'e2ee', stage: 6, name: 'Cuộc gọi có E2EE', unit: '%', dir: 'up', floor: 100, lead: 100, d: 2 }];
+
+const thrText = k => {
+  const f = v => k.unit === '%' ? fmt(v, v % 1 ? (k.d > 1 ? 1 : 1) : 0) + '%' : k.unit === 's' ? fmt(v, v % 1 ? 1 : 0) + 's' : fmt(v, 0) + ' ms';
+  const op = k.dir === 'up' ? '≥ ' : '≤ ';
+  return { floor: op + f(k.floor), lead: k.id === 'e2ee' ? '100%' : (k.lead === 0 ? '0' : op + f(k.lead)) };
+};
+
+/* ---------- Dữ liệu giả lập ---------- */
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry32(20261201);
+const gauss = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+
+const DAYS = [];
+for (let d = new Date(2026, 5, 1); d <= new Date(2026, 10, 30); d.setDate(d.getDate() + 1)) {
+  DAYS.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, dow: d.getDay(), m: d.getMonth(), dd: d.getDate() });
+}
+const IDX = Object.fromEntries(DAYS.map((d, i) => [d.key, i]));
+const dl = t => `${DAYS[t].dd}/${DAYS[t].m + 1}`;
+const LAST = DAYS.length - 1;
+
+const BASE = {
+  web: { vol: 1900, ring: .005, rs: .0015, ttr: 2.1, conn: .009, a2a: 1.6, qb: .015, lat: 285, drop: .011, ctrl: .002, ow: .003 },
+  ios: { vol: 1450, ring: .008, rs: .003, ttr: 3.4, conn: .007, a2a: 1.4, qb: .012, lat: 270, drop: .008, ctrl: .001, ow: .002 },
+  android: { vol: 1600, ring: .012, rs: .006, ttr: 4.3, conn: .010, a2a: 1.8, qb: .016, lat: 300, drop: .012, ctrl: .003, ow: .003 },
+  desktop: { vol: 520, ring: .004, rs: .001, ttr: 1.8, conn: .006, a2a: 1.3, qb: .010, lat: 255, drop: .006, ctrl: .001, ow: .002 }};
+const VERSIONS = {
+  web: [{ v: '1.8.2' }, { v: '1.9.0', rel: '2026-11-10' }],
+  ios: [{ v: '2.2.1' }, { v: '2.3.0', rel: '2026-11-03' }],
+  android: [{ v: '2.2.4' }, { v: '2.3.0', rel: '2026-11-05', reg: true }, { v: '2.3.1', rel: '2026-11-24' }],
+  desktop: [{ v: '1.4.3' }, { v: '1.5.0', rel: '2026-10-20' }]};
+const INCIDENTS = { '2026-07-03': 1.9, '2026-09-12': 2.3, '2026-11-18': 2.2 };
+
+function shares(p, t) {
+  const vs = VERSIONS[p];
+  const a = vs.map(v => v.rel ? (t >= IDX[v.rel] ? 1 - Math.exp(-(t - IDX[v.rel]) / 4) : 0) : 1);
+  const out = [];
+  let rest = 1;
+  for (let i = vs.length - 1; i >= 0; i--) {
+    const s = i === 0 ? rest : rest * a[i];
+    rest -= s;
+    if (s > 0.002) out.push({ ver: vs[i].v, share: s, reg: !!vs[i].reg, better: !!vs[i].rel && !vs[i].reg });
+  }
+  return out;
+}
+
+const SUMK = ['n', 'ringInv', 'ringOk', 'ringFast', 'ttrW', 'connFail', 'connFailReg', 'a2aW', 'qbad', 'qbadReg', 'latW', 'drop', 'dropReg', 'ctrl', 'ow', 'good', 'e2eeFail', 'redial', 'short', 'durW', 'ratingN', 'ratingSum', 'reports', 'mismatch', 'late'];
+const BYDAY = DAYS.map(() => []);
+DAYS.forEach((d, t) => {
+  const prog = t / LAST, f = 1.35 - 0.35 * prog, inc = INCIDENTS[d.key] || 1;
+  const weekend = d.dow === 0 || d.dow === 6;
+  PLATFORMS.forEach(({ id: p }) => {
+    const B = BASE[p];
+    const nDay = B.vol * (0.75 + 0.55 * prog) * (weekend ? 0.8 : 1) * (1 + 0.06 * gauss());
+    const b0 = f * inc * Math.max(0.55, 1 + 0.2 * gauss());
+    shares(p, t).forEach(({ ver, share, reg, better }) => {
+      const n = nDay * share, r = reg ? 1 : 0, b = b0 * (better ? 0.95 : 1), sb = Math.sqrt(b);
+      const cf = B.conn * b + r * .012, dr = B.drop * b + r * .014, qb = B.qb * b + r * .01, ow = B.ow * b, ct = B.ctrl * b;
+      const gcr = (1 - cf) * (1 - dr) * (1 - qb) * (1 - ow) * (1 - ct);
+      BYDAY[t].push({ p, ver, n,
+        ringInv: n / .68, ringOk: n / .68 * (1 - B.ring * b), ringFast: n / .68 * (1 - B.ring * b) * (1 - B.rs * b), ttrW: n * B.ttr * sb,
+        connFail: n * cf, connFailReg: n * r * .012, a2aW: n * (B.a2a * sb + r * .7),
+        qbad: n * qb, qbadReg: n * r * .01, latW: n * (B.lat * (0.94 + 0.06 * b) + 4 * gauss()), drop: n * dr, dropReg: n * r * .014,
+        ctrl: n * ct, ow: n * ow, good: n * gcr,
+        e2eeFail: (d.key === '2026-11-14' && p === 'android' && ver === '2.3.0') ? 3 : 0,
+        redial: n * (.004 + .35 * (1 - gcr)), short: n * (.012 + .25 * (1 - gcr)),
+        durW: n * (4.1 + 1.2 * prog), ratingN: n * .02, ratingSum: n * .02 * (4.75 - 7 * (1 - gcr)),
+        reports: n * (.925 + .03 * prog), mismatch: n * .006, late: n * .018 });
+    });
+  });
+});
+
+function agg(a, b, plats, ver) {
+  const s = Object.fromEntries(SUMK.map(k => [k, 0]));
+  for (let t = Math.max(0, a); t <= b; t++) for (const r of BYDAY[t]) {
+    if (!plats.includes(r.p) || (ver && r.ver !== ver)) continue;
+    for (const k of SUMK) s[k] += r[k];
+  }
+  return s;
+}
+const M = {
+  gcr: s => s.good / s.n * 100, ring: s => s.ringFast / s.ringInv * 100, ttr: s => s.ttrW / s.n,
+  conn: s => 100 - s.connFail / s.n * 100, a2a: s => s.a2aW / s.n, qgood: s => 100 - s.qbad / s.n * 100,
+  lat: s => s.latW / s.n, drop: s => s.drop / s.n * 100, ctrl: s => s.ctrl / s.n * 100, e2ee: s => 100 - s.e2eeFail / s.n * 100 };
+
+function statusOf(k, v, s) {
+  if (s && s.n < MIN_N) return 'na';
+  if (k.id === 'e2ee') return s.e2eeFail > 0 ? 'below' : 'lead';
+  if (k.dir === 'up') return v >= k.lead ? 'lead' : v >= k.floor ? 'floor' : 'below';
+  return v <= k.lead ? 'lead' : v <= k.floor ? 'floor' : 'below';
+}
+const statusT = (v, n, thr) => n < MIN_N ? 'na' : v >= thr.lead ? 'lead' : v >= thr.floor ? 'floor' : 'below';
+const gcrStatus = (v, n) => n < MIN_N ? 'na' : v >= GCR.lead ? 'lead' : v >= GCR.floor ? 'floor' : 'below';
+const ST_LABEL = { lead: ['★', 'Dẫn đầu'], floor: ['✓', 'Đạt sàn'], below: ['✕', 'Dưới sàn'], na: ['·', 'Chưa đủ mẫu'] };
+const pill = st => `<span class="pill st-${st}"><i>${ST_LABEL[st][0]}</i>${ST_LABEL[st][1]}</span>`;
+const kv = (k, v) => k.unit === '%' ? fmt(v, k.d) + '%' : k.unit === 's' ? fmt(v, 1) + ' s' : fmt(v, 0) + ' ms';
+
+/* ---------- Khung thời gian ---------- */
+function windowFor(view) {
+  if (view === 'day') return { a: LAST, b: LAST, label: `Ngày 30/11/2026`, cmp: 'so với TB 7 ngày trước', prev: { a: LAST - 7, b: LAST - 1 }, evenA: LAST - 6, evenLabel: '7 ngày gần nhất' };
+  if (view === 'week') { const b = IDX['2026-11-29'], a = b - 6; return { a, b, label: `Tuần ${dl(a)}–${dl(b)}/2026`, cmp: 'so với tuần trước', prev: { a: a - 7, b: a - 1 }, evenA: a, evenLabel: 'ngày trong tuần' }; }
+  const a = IDX['2026-11-01'], b = IDX['2026-11-30'];
+  return { a, b, label: 'Tháng 11/2026', cmp: 'so với tháng 10', prev: { a: IDX['2026-10-01'], b: IDX['2026-10-31'] }, evenA: a, evenLabel: 'ngày trong tháng' };
+}
+function buckets(view, count) {
+  if (view === 'day') return range(count).map(i => { const t = LAST - count + 1 + i; return { a: t, b: t, label: dl(t), long: `Ngày ${dl(t)}` }; });
+  if (view === 'week') { const end = IDX['2026-11-29']; return range(count).map(i => { const b = end - (count - 1 - i) * 7, a = b - 6; return { a, b, label: dl(a), long: `Tuần ${dl(a)}–${dl(b)}` }; }); }
+  const out = [];
+  for (let m = 5; m <= 10; m++) { const ds = DAYS.map((d, i) => d.m === m ? i : -1).filter(i => i >= 0); out.push({ a: ds[0], b: ds[ds.length - 1], label: `T${m + 1}`, long: `Tháng ${m + 1}/2026` }); }
+  return out.slice(-count);
+}
+
+/* ---------- Trạng thái ---------- */
+const state = { tab: 'explain', view: 'month', plat: 'all', stage: 2 };
+try { const s = JSON.parse(localStorage.getItem('krypt-scorecard') || '{}'); Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem('krypt-scorecard', JSON.stringify(state)); } catch (e) {} };
+if (location.hash === '#scorecard') state.tab = 'board';
+if (location.hash === '#giai-thich') state.tab = 'explain';
+const plats = () => state.plat === 'all' ? PLATFORMS.map(p => p.id) : [state.plat];
+
+/* ---------- Tooltip ---------- */
+const tip = $('#tip');
+function showTip(html, cx, cy) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = cx + 14, y = cy + 14;
+  if (x + r.width > innerWidth - 8) x = cx - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = cy - r.height - 14;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (t) showTip(t.dataset.tip, e.clientX, e.clientY);
+  else if (!(e.target.closest && e.target.closest('svg.lc'))) tip.hidden = true;
+});
+
+/* ---------- Sparkline ---------- */
+function spark(vals, w = 88, h = 26) {
+  const v = vals.filter(x => x != null && isFinite(x));
+  if (v.length < 2) return '';
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+  const pts = vals.map((x, i) => [2 + i * (w - 6) / (vals.length - 1), 3 + (h - 6) * (1 - (x - lo) / span)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = d + ` L${pts[pts.length - 1][0].toFixed(1)} ${h} L${pts[0][0].toFixed(1)} ${h} Z`;
+  const e = pts[pts.length - 1];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${area}" fill="var(--series-1)" opacity=".10"/><path d="${d}" fill="none" stroke="var(--series-1)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="2.6" fill="var(--series-1)"/></svg>`;
+}
+
+/* ---------- Line chart ---------- */
+function lineChart(el, pts, roll, thr, name) {
+  const W = Math.max(280, el.clientWidth), H = 240, m = { l: 40, r: 84, t: 14, b: 30 };
+  const vals = pts.map(p => p.v).concat(roll ? roll.filter(v => v != null) : []).concat([thr.floor, thr.lead]);
+  const y0 = Math.floor(Math.min(...vals) - 0.4), y1 = Math.ceil(Math.max(...vals) + 0.4);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const x = i => m.l + (pts.length === 1 ? iw / 2 : i * iw / (pts.length - 1));
+  const y = v => m.t + ih - (v - y0) / (y1 - y0) * ih;
+  const step = (y1 - y0) > 6 ? 2 : 1;
+  const pct = v => fmt(v, v % 1 ? 1 : 0) + '%';
+  let g = '';
+  for (let v = y0; v <= y1; v += step) g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${v}%</text>`;
+  const every = Math.ceil(pts.length / (W < 500 ? 5 : 10));
+  pts.forEach((p, i) => { if (i % every === 0 || i === pts.length - 1) g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--muted)">${p.label}</text>`; });
+  const tl = [['floor', 'Sàn ' + pct(thr.floor)], ['lead', 'Dẫn đầu ' + pct(thr.lead)]];
+  const close = Math.abs(y(thr.floor) - y(thr.lead)) < 14;
+  tl.forEach(([k, t], j) => {
+    g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(thr[k])}" y2="${y(thr[k])}" stroke="var(--ink-2)" stroke-dasharray="4 4" stroke-width="1"/><text x="${m.l + iw + 8}" y="${y(thr[k]) + 4 + (close ? (j ? -6 : 6) : 0)}" font-size="11" fill="var(--ink-2)">${t}</text>`;
+  });
+  const path = arr => arr.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  if (roll) g += `<path d="${path(roll)}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<path d="${path(pts.map(p => p.v))}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>`;
+  pts.forEach((p, i) => {
+    const bad = p.v < thr.floor;
+    g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="${bad ? 5 : 4}" fill="${bad ? 'var(--crit)' : 'var(--series-1)'}" stroke="var(--surface)" stroke-width="2"/>`;
+  });
+  g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/>`;
+  g += `<rect x="${m.l - 10}" y="${m.t}" width="${iw + 20}" height="${ih}" fill="transparent" class="hit"/>`;
+  el.innerHTML = `<svg class="lc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} theo thời gian">${g}</svg>`;
+  const svg = el.firstChild, xh = svg.querySelector('.xh');
+  svg.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect();
+    const px = e.clientX - r.left;
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((px - m.l) / (iw / Math.max(1, pts.length - 1)))));
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+    const p = pts[i], st = statusT(p.v, p.n, thr);
+    showTip(`<b>${p.long}</b><br>${name}: <b>${fmt(p.v, 1)}%</b> ${ST_LABEL[st][0]} ${ST_LABEL[st][1]}${roll && roll[i] != null ? `<br>Cộng dồn 7 ngày: ${fmt(roll[i], 1)}%` : ''}<br>${fmtInt(p.n)} ${p.unit}`, e.clientX, e.clientY);
+  });
+  svg.addEventListener('pointerleave', () => { xh.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+}
+
+/* ---------- Helpers ---------- */
+const bars = (rows, max) => `<div class="bars">${rows.map(r => `<div class="bar" data-tip="${esc(r.tip || `${r.label}: ${r.val}`)}"><span class="lbl">${r.label}</span><span class="tr"><span class="fl${r.hl ? ' hl' : ''}" style="width:${Math.max(0.5, r.v / max * 100)}%;display:block"></span></span><span class="vl num">${r.val}</span></div>`).join('')}</div>`;
+const statBox = (k, v, s) => `<div class="stat"><span class="k">${k}</span><span class="v num">${v}</span>${s ? `<span class="s">${s}</span>` : ''}</div>`;
+function delta(cur, prev, goodUp, unit = 'điểm %', d = 1) {
+  const dv = cur - prev;
+  if (Math.abs(dv) < Math.pow(10, -d) / 2) return `<span class="delta-flat">không đổi</span>`;
+  const good = goodUp ? dv > 0 : dv < 0;
+  return `<span class="${good ? 'delta-up' : 'delta-dn'}">${dv > 0 ? '▲' : '▼'} ${fmt(Math.abs(dv), d)} ${unit}</span>`;
+}
+
+/* ---------- Render: tab giải thích ---------- */
+function renderExplain() {
+  $('#explain-stages').innerHTML = groupsHtml(s => {
+    const ks = KPIS.filter(k => k.stage === s.id);
+    return `<article class="card st-card">
+      <header><div><h3>${s.name}</h3><p class="ask">${s.ask}</p></div></header>
+      <table class="kpi-t"><thead><tr><th>KPI cơ bản</th><th>Sàn</th><th>Dẫn đầu</th></tr></thead><tbody>
+      ${ks.map(k => { const t = thrText(k); return `<tr><td>${k.name}</td><td class="num">${t.floor}</td><td class="num">${t.lead}</td></tr>`; }).join('')}
+      </tbody></table>
+      <p class="txt"><b>Vì sao cần:</b> ${s.why}</p>
+      <p class="txt"><b>Nếu bỏ qua:</b> ${s.skip}</p>
+      <button class="linkbtn" data-goto="${s.id}">Xem trên scorecard →</button>
+    </article>`;
+  }, 'stage-list');
+}
+
+/* ---------- Render: scorecard ---------- */
+function renderBoard() {
+  const P = plats(), W = windowFor(state.view);
+  document.querySelectorAll('#f-view button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.view));
+  document.querySelectorAll('#f-plat button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.plat));
+  $('#period').innerHTML = `<b>${W.label}</b> · ${W.cmp} · ${state.plat === 'all' ? 'mọi platform' : PNAME[state.plat]}`;
+
+  const s = agg(W.a, W.b, P), sp = agg(W.prev.a, W.prev.b, P);
+  const g = M.gcr(s), gp = M.gcr(sp), r = M.ring(s), rp = M.ring(sp);
+  const both = a => ({ g: M.gcr(a), r: M.ring(a), n: a.n });
+  const okBoth = x => x.g >= GCR.floor && x.r >= RING.floor;
+
+  // Bốn tín hiệu: xét cả Đổ chuông thành công và Good Call Rate
+  const daily = range(W.b - W.evenA + 1).map(i => { const t = W.evenA + i; return { t, ...both(agg(t, t, P)) }; });
+  const below = daily.filter(d => !okBoth(d));
+  const allowed = Math.ceil(daily.length * 0.1);
+  const sig = {};
+  const mucFails = [r < RING.floor ? `Đổ chuông thành công ${fmt(r, 1)}%, dưới sàn 98%` : '', g < GCR.floor ? `Good Call Rate ${fmt(g, 1)}%, dưới sàn 95%` : ''].filter(Boolean);
+  sig.muc = { st: mucFails.length ? 'fail' : 'ok', v: `${fmt(r, 1)}% · ${fmt(g, 1)}%`, p: mucFails.length ? mucFails.join('. ') + '.' : 'Đổ chuông ≥ 98% và Good Call Rate ≥ 95%.' };
+  sig.deu = { st: below.length <= allowed ? 'ok' : 'fail', v: `${daily.length - below.length}/${daily.length} ngày`,
+    p: below.length ? `Ngày trượt: ${below.map(d => dl(d.t)).slice(0, 4).join(', ')}${below.length > 4 ? '…' : ''}. Cho phép tối đa ${allowed}.` : `Mọi ${W.evenLabel} đều đạt cả hai con số.` };
+  let badPlat = [];
+  if (state.plat === 'all') {
+    const per = PLATFORMS.map(p => ({ p, ...both(agg(W.a, W.b, [p.id])) }));
+    badPlat = per.filter(x => !okBoth(x));
+    const gap = x => Math.min(x.g - GCR.floor, x.r - RING.floor);
+    const worstP = [...per].sort((a, b) => gap(a) - gap(b))[0];
+    const desc = x => `${x.p.name}: đổ chuông ${fmt(x.r, 1)}%, GCR ${fmt(x.g, 1)}%`;
+    sig.rong = { st: badPlat.length ? 'fail' : 'ok', v: badPlat.length ? badPlat.map(x => x.p.name).join(', ') : `Yếu nhất: ${worstP.p.name}`, p: (badPlat.length ? badPlat.map(desc).join('; ') : desc(worstP)) + '.' };
+  } else sig.rong = { st: 'na', v: '—', p: 'Đang xem một platform. Chọn “Tất cả” để so sánh.' };
+  const rels = [];
+  P.forEach(p => VERSIONS[p].forEach((v, i) => {
+    if (!v.rel) return;
+    const t = IDX[v.rel];
+    if (t < W.a || t > W.b) return;
+    const nv = agg(t, W.b, [p], v.v), ov = agg(t, W.b, [p], VERSIONS[p][i - 1].v);
+    if (nv.n < MIN_N || ov.n < MIN_N) return;
+    rels.push({ p, v: v.v, prev: VERSIONS[p][i - 1].v, dg: M.gcr(nv) - M.gcr(ov), dr: M.ring(nv) - M.ring(ov) });
+  }));
+  const regs = rels.filter(x => x.dg < -0.5 || x.dr < -0.5);
+  const regText = x => `${PNAME[x.p]} ${x.v} ${[x.dr < -0.5 ? `đổ chuông giảm ${fmt(-x.dr, 1)} điểm %` : '', x.dg < -0.5 ? `GCR giảm ${fmt(-x.dg, 1)} điểm %` : ''].filter(Boolean).join(', ')} so với ${x.prev}`;
+  sig.ben = rels.length === 0 ? { st: 'na', v: 'Không có bản mới', p: 'Không có release nào trong kỳ.' }
+    : { st: regs.length ? 'fail' : 'ok', v: `${rels.length - regs.length}/${rels.length} bản đạt`,
+        p: regs.length ? regs.map(regText).join('; ') + '.' : 'Không bản nào kém bản trước quá 0,5 điểm %.' };
+
+  const coverage = s.reports / s.n * 100;
+  const fails = [];
+  if (sig.deu.st === 'fail') fails.push(`<b>Đều</b>: ${below.length} ngày trượt`);
+  if (sig.rong.st === 'fail') fails.push(`<b>Rộng</b>: ${sig.rong.p.replace(/\.$/, '')}`);
+  if (sig.ben.st === 'fail') fails.push(`<b>Bền</b>: ${regs.map(regText).join('; ')}`);
+  if (s.e2eeFail > 0) fails.push(`<b>Bảo mật</b>: ${fmtInt(s.e2eeFail)} cuộc gọi thông tiếng không có E2EE`);
+  let vd;
+  if (coverage < 90) vd = { cls: 'na', name: 'Chưa đủ tin cậy', say: 'Độ phủ report dưới 90%. Chưa đủ dữ liệu để kết luận kỳ này.' };
+  else if (sig.muc.st === 'fail') vd = { cls: 'below', name: 'Chưa ổn định', say: sig.muc.p };
+  else if (fails.length) vd = { cls: 'warn', name: 'Đang cải thiện', say: 'Hai con số chính đạt sàn, còn các điểm dưới đây cần xử lý.' };
+  else vd = { cls: 'lead', name: 'Ổn định', say: 'Đạt cả 4 tín hiệu.' };
+  const dotColor = { na: 'var(--muted)', below: 'var(--crit)', warn: 'var(--warn)', lead: 'var(--good)' }[vd.cls];
+  $('#verdict').innerHTML = `<div class="eyebrow">Kết luận · ${W.label}</div>
+    <div class="big"><span class="dot" style="background:${dotColor}"></span>${vd.name}</div>
+    <p style="color:var(--ink-2)">${vd.say}</p>
+    ${fails.length ? `<ul>${fails.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
+    <div class="vcount">
+      <div class="eyebrow">Số cuộc gọi trong kỳ</div>
+      <div class="vc-row">
+        <div><b class="num">${fmtInt(s.ringInv)}</b><span>cuộc gọi đi</span><small>mẫu số của Đổ chuông thành công</small></div>
+        <div><b class="num">${fmtInt(s.n)}</b><span>cuộc đã nhấc máy</span><small>mẫu số của Good Call Rate và nhóm Kết nối, Nghe rõ, Giữ được cuộc gọi, An toàn</small></div>
+        <div><b class="num">${fmt(coverage, 1)}%</b><span>có đủ report hai phía</span><small>trên số cuộc đã nhấc máy</small></div>
+      </div>
+      <p><b>Không tính:</b> cuộc người gọi tự tắt trong 5 giây đầu (bấm nhầm, đổi ý) khi máy kia chưa kịp reo, và cuộc người nhận đang bận với cuộc gọi khác.</p>
+    </div>`;
+
+  // Hai con số chính
+  const lo = 90, hi = 100, pos = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  const ciOf = (v, n) => 1.96 * Math.sqrt((v / 100) * (1 - v / 100) / n) * 100;
+  const pctT = v => fmt(v, v % 1 ? 1 : 0) + '%';
+  const heroBlock = (title, ask, v, vp, thr, meta) => `<div class="hb">
+      <div><div class="eyebrow">${title}</div><div class="ask">${ask}</div></div>
+      <div class="hero-top"><span class="hero-v num">${fmt(v, 1)}%</span><div class="hero-meta"><span>${delta(v, vp, true)} ${W.cmp}</span><span>${meta}</span></div></div>
+      <div class="scale" aria-hidden="true">
+        <div class="track"><span style="width:${pos(thr.floor)}%;background:var(--below-bg)"></span><span style="width:${pos(thr.lead) - pos(thr.floor)}%;background:var(--floor-bg)"></span><span style="flex:1;background:var(--lead-bg)"></span></div>
+        <span class="mk" style="left:${pos(v)}%"></span>
+        <span class="lb" style="left:0;transform:none">90%</span><span class="lb" style="left:${pos(thr.floor)}%">Sàn ${pctT(thr.floor)}</span>${thr.lead < 99.5 ? `<span class="lb" style="left:${pos(thr.lead)}%">Dẫn đầu ${pctT(thr.lead)}</span>` : ''}<span class="lb" style="left:auto;right:0;transform:none">100%</span>
+      </div></div>`;
+  $('#hero').innerHTML = `<div class="hero2">
+    ${heroBlock('Đổ chuông thành công', 'Gọi đi có làm máy người nhận reo trong 5 giây?', r, rp, RING, `${fmtInt(s.ringInv)} cuộc gọi đi · ±${fmt(ciOf(r, s.ringInv), 2)} điểm %`)}
+    ${heroBlock('Good Call Rate', 'Nhấc máy rồi có nói chuyện tốt?', g, gp, GCR, `${fmtInt(s.n)} cuộc đã nhấc máy · ±${fmt(ciOf(g, s.n), 2)} điểm %`)}
+  </div>`;
+
+  const SIG = [['muc', 'Mức', 'Hai con số chính đạt sàn'], ['deu', 'Đều', 'Số ngày đạt cả hai'], ['rong', 'Rộng', 'Platform yếu nhất'], ['ben', 'Bền', 'Release trong kỳ']];
+  const sgP = { ok: ['st-floor', '✓ Đạt'], fail: ['st-below', '✕ Trượt'], na: ['st-na', '· Không áp dụng'] };
+  $('#signals').innerHTML = SIG.map(([k, n, d]) => `<div class="card signal"><div class="hd"><div><div class="eyebrow">${n}</div><h4>${d}</h4></div><span class="pill ${sgP[sig[k].st][0]}">${sgP[sig[k].st][1]}</span></div><div class="v num">${sig[k].v}</div><p>${sig[k].p}</p></div>`).join('');
+
+  // Theo thời gian: hai biểu đồ, cùng thang %
+  const tb = buckets(state.view, state.view === 'day' ? 30 : state.view === 'week' ? 12 : 6);
+  const ta = tb.map(b => ({ b, a: agg(b.a, b.b, P) }));
+  const ptsG = ta.map(({ b, a }) => ({ ...b, v: M.gcr(a), n: a.n, unit: 'cuộc đã nhấc máy' }));
+  const ptsR = ta.map(({ b, a }) => ({ ...b, v: M.ring(a), n: a.ringInv, unit: 'cuộc gọi đi' }));
+  let rollG = null, rollR = null;
+  if (state.view === 'day') {
+    const ra = tb.map(b => agg(b.a - 6, b.b, P));
+    rollG = ra.map(M.gcr); rollR = ra.map(M.ring);
+  }
+  $('#trend-sub').textContent = state.view === 'day' ? '30 ngày gần nhất, theo ngày' : state.view === 'week' ? '12 tuần gần nhất, thứ Hai tới Chủ nhật' : '6 tháng gần nhất';
+  const lg = `<span><i class="sw" style="background:var(--series-1)"></i>Theo ${state.view === 'day' ? 'ngày' : state.view === 'week' ? 'tuần' : 'tháng'}</span>${state.view === 'day' ? '<span><i class="sw" style="background:var(--series-2)"></i>Cộng dồn 7 ngày</span>' : ''}<span><i class="swd" style="background:var(--crit)"></i>✕ Dưới sàn</span><span><i class="sw" style="background:var(--ink-2)"></i>Ngưỡng (nét đứt)</span>`;
+  $('#trend-legend').innerHTML = lg; $('#trend-legend-r').innerHTML = lg;
+  lineChart($('#trend-r'), ptsR, rollR, RING, 'Đổ chuông thành công');
+  lineChart($('#trend'), ptsG, rollG, GCR, 'Good Call Rate');
+
+  // Stages
+  const sparkB = buckets(state.view, state.view === 'day' ? 14 : state.view === 'week' ? 8 : 6).map(b => agg(b.a, b.b, P));
+  const worst = sts => sts.includes('below') ? 'below' : sts.includes('na') ? 'na' : sts.includes('floor') ? 'floor' : 'lead';
+  const tile = st => {
+    const ks = KPIS.filter(k => k.stage === st.id);
+    const rows = ks.map(k => { const v = M[k.id](s); return { k, v, st: statusOf(k, v, s) }; });
+    return `<button class="card stage" data-stage="${st.id}" aria-pressed="${state.stage === st.id}">
+      <div class="hd"><div><h4>${st.name}</h4><div class="ask">${st.ask}</div></div>${pill(worst(rows.map(r => r.st)))}</div>
+      ${rows.map(r => { const t = thrText(r.k); return `<div class="krow"><span class="nm">${r.k.name}</span><span class="sp">${spark(sparkB.map(x => M[r.k.id](x)))}</span><span><span class="val num">${kv(r.k, r.v)}</span> <span class="th">sàn ${t.floor}</span></span></div>`; }).join('')}
+    </button>`;
+  };
+  $('#stages').innerHTML = groupsHtml(tile, 'stages');
+  renderDrill(s, P, W, sp);
+  renderPlatforms(W);
+  renderVersions(W, P);
+  renderBehav(s, sp, P, W);
+}
+
+const OWNERS = [
+  ['krypt', 'Krypt tự sửa được'], ['ext', 'Bên ngoài (Apple, Google, hệ điều hành)'],
+  ['env', 'Môi trường người dùng'], ['user', 'Thao tác người dùng'], ['unk', 'Chưa phân loại']];
+const UNK_ACT = 'Bổ sung mã lỗi để phân loại phần này.';
+const REG_ACT = 'Đã sửa ở bản 2.3.1 (phát hành 24/11). Theo dõi tỉ lệ người dùng đã cập nhật.';
+
+// Mỗi chặng: số cuộc bị ảnh hưởng (F), mẫu số (N) và danh sách nguyên nhân theo người chịu trách nhiệm.
+const split = (base, rows) => rows.map(([owner, name, code, x, act, extra]) => ({ owner, name, code, v: base * x, act, ...extra }));
+const STAGE_CAUSES = {
+  1: s => {
+    const slow = s.ringOk - s.ringFast, none = s.ringInv - s.ringOk;
+    const tag = (arr, kind) => arr.map(i => ({ ...i, kind }));
+    return { F: slow + none, N: s.ringInv, slow, none, items: [
+      ...tag(split(slow, [
+        ['ext', 'Push của Apple hoặc Google đến chậm', 'PUSH_PROVIDER_DELAYED', .45, 'Dùng push ưu tiên cao cho cuộc gọi (VoIP push trên iOS, high-priority trên Android).'],
+        ['krypt', 'App thức dậy chậm khi đã bị tắt', 'APP_WAKE_SLOW', .40, 'Team SDK mobile rút ngắn thời gian từ lúc nhận push tới lúc bật chuông.'],
+        ['env', 'Mạng của người nhận yếu', 'CALLEE_NETWORK_SLOW', .15, 'Krypt không sửa trực tiếp được.']]), 'Reo chậm'),
+      ...tag(split(none, [
+        ['krypt', 'App không thức dậy khi đã bị tắt', 'APP_WAKE_TIMEOUT', .24, 'Team SDK mobile xem lại cách app thức dậy khi nhận push, nhất là trên Android.'],
+        ['krypt', 'Nhận được lời mời nhưng máy không reo', 'RING_NOT_STARTED', .08, 'Team SDK kiểm tra luồng bật chuông trên từng platform.'],
+        ['krypt', 'Người gọi không kết nối được server Krypt', 'SIGNALING_UNREACHABLE', .05, 'Team hạ tầng kiểm tra độ sẵn sàng của server signaling.'],
+        ['ext', 'Apple hoặc Google không chuyển push', 'PUSH_PROVIDER_DROPPED', .15, 'Kiểm tra cấu hình push và hạn mức gửi với Apple, Google.'],
+        ['env', 'Máy người nhận offline hoặc đang tiết kiệm pin', 'CALLEE_OFFLINE', .22, 'Krypt không sửa trực tiếp được. Hướng dẫn người dùng tắt tối ưu pin cho app.'],
+        ['env', 'Mạng của người gọi mất kết nối', 'CALLER_NETWORK_DOWN', .10, 'Krypt không sửa trực tiếp được. Báo rõ cho người gọi là mạng của họ đang có vấn đề.'],
+        ['user', 'Người nhận tắt thông báo của app', 'NOTIFICATION_DISABLED', .06, 'Nhắc người dùng bật thông báo ngay trong app.'],
+        ['user', 'Người gọi chưa cấp quyền micro', 'CALLER_MIC_DENIED', .07, 'Xin quyền micro trước khi người dùng bấm gọi lần đầu.'],
+        ['unk', 'Chưa phân loại', 'UNKNOWN', .03, UNK_ACT]]), 'Không reo')] };
+  },
+  2: s => {
+    const base = s.connFail - s.connFailReg;
+    return { F: s.connFail, N: s.n, items: [
+      { owner: 'krypt', name: 'Lỗi kết nối lại trên Android 2.3.0', code: 'ICE_RESTART_FAILED', v: s.connFailReg, act: REG_ACT },
+      ...split(base, [
+        ['krypt', 'Không dựng được đường onion', 'ONION_CIRCUIT_TIMEOUT', .18, 'Team relay kiểm tra tải và độ ổn định của các node onion.'],
+        ['krypt', 'Trao khoá mã hoá quá lâu', 'KEY_EXCHANGE_TIMEOUT', .15, 'Team E2EE xem lại thời gian chờ khi trao khoá.'],
+        ['krypt', 'Kết nối được nhưng không có tiếng', 'NO_INBOUND_AUDIO', .14, 'Team media kiểm tra luồng âm thanh ngay sau khi kết nối.'],
+        ['env', 'Mạng hoặc firewall chặn kết nối', 'ICE_TIMEOUT', .30, 'Bổ sung server TURN, hướng dẫn khách doanh nghiệp mở firewall.'],
+        ['user', 'Chưa cấp quyền micro', 'MIC_PERMISSION_DENIED', .11, 'Cải thiện màn hình xin quyền micro trước cuộc gọi đầu tiên.'],
+        ['unk', 'Chưa phân loại', 'UNKNOWN', .12, UNK_ACT]])] };
+  },
+  3: s => {
+    const base = s.qbad - s.qbadReg;
+    return { F: s.qbad, N: s.n, items: [
+      { owner: 'krypt', name: 'Âm thanh kém hơn trên Android 2.3.0', code: 'AUDIO_REGRESSION', v: s.qbadReg, act: REG_ACT },
+      ...split(base, [
+        ['krypt', 'Node onion quá tải làm tiếng chậm và giật', 'ONION_CONGESTION', .18, 'Team relay thêm node hoặc cân bằng tải giữa các node.'],
+        ['krypt', 'Bộ đệm âm thanh xử lý chưa tốt', 'JITTER_BUFFER', .10, 'Team media tinh chỉnh bộ đệm âm thanh.'],
+        ['env', 'Mạng người dùng yếu, mất gói tin', 'NETWORK_LOSS', .40, 'Krypt không sửa trực tiếp được. Cân nhắc chế độ âm thanh chịu mất gói tốt hơn.'],
+        ['env', 'Thiết bị yếu hoặc tai nghe Bluetooth', 'DEVICE_AUDIO', .12, 'Thu thập danh sách thiết bị hay gặp lỗi để kiểm thử.'],
+        ['unk', 'Chưa phân loại', 'UNKNOWN', .20, UNK_ACT]])] };
+  },
+  4: s => {
+    const base = s.drop - s.dropReg;
+    return { F: s.drop, N: s.n, items: [
+      { owner: 'krypt', name: 'Lỗi kết nối lại trên Android 2.3.0', code: 'ICE_RESTART_FAILED', v: s.dropReg, act: REG_ACT },
+      ...split(base, [
+        ['krypt', 'Node onion lỗi giữa cuộc', 'ONION_NODE_FAILED', .15, 'Team relay thêm cơ chế tự chuyển sang node khác khi một node lỗi.'],
+        ['krypt', 'Server Krypt gián đoạn', 'SERVER_DISCONNECT', .07, 'Team hạ tầng xem lại các lần gián đoạn trong kỳ.'],
+        ['ext', 'Hệ điều hành tắt app khi đang chạy nền', 'OS_KILLED_BACKGROUND', .18, 'Team mobile đăng ký đúng chế độ gọi nền (CallKit trên iOS, foreground service trên Android).'],
+        ['env', 'Mạng người dùng chập chờn', 'NETWORK_UNSTABLE', .40, 'Krypt không sửa trực tiếp được. Theo dõi tỉ lệ tự nối lại bên cạnh.'],
+        ['env', 'Đổi giữa wifi và 4G trong lúc gọi', 'NETWORK_SWITCH', .15, 'Team SDK cải thiện chuyển mạng mà không rớt cuộc.'],
+        ['unk', 'Chưa phân loại', 'UNKNOWN', .05, UNK_ACT]])] };
+  },
+  5: s => ({ F: s.ctrl, N: s.n, items: split(s.ctrl, [
+    ['krypt', 'Bấm mute nhưng bên kia vẫn nghe', 'MUTE_LEAK', .2, 'Sự cố privacy: ưu tiên cao nhất cho team SDK, cần bằng 0.', { privacy: true }],
+    ['krypt', 'Cúp máy nhưng bên kia vẫn trong cuộc', 'HANGUP_NOT_SYNCED', .3, 'Team signaling kiểm tra lệnh kết thúc gửi tới bên kia.'],
+    ['krypt', 'Máy khác vẫn reo sau khi đã nhấc máy', 'STALE_RING', .3, 'Team signaling gửi lệnh dừng chuông tới các thiết bị khác nhanh hơn.'],
+    ['env', 'Máy khác mất mạng nên không nhận được lệnh dừng chuông', 'STALE_RING_OFFLINE', .2, 'Krypt không sửa trực tiếp được.']]) }),
+  6: s => ({ F: s.e2eeFail, N: s.n, items: [
+    { owner: 'krypt', name: 'Android 2.3.0 cho thông tiếng trước khi trao khoá xong', code: 'MEDIA_BEFORE_KEY', v: s.e2eeFail, privacy: true,
+      act: 'Đã chặn ở bản 2.3.1. Rà soát cơ chế này trên mọi platform và lập báo cáo sự cố bảo mật.' }] })
+};
+const STAGE_HEAD = {
+  1: ['cuộc gọi đi không làm máy người nhận reo trong 5 giây', 'cuộc gọi đi', '2%'],
+  2: ['cuộc đã nhấc máy không nói được', 'cuộc đã nhấc máy', '2%'],
+  3: ['cuộc gọi nghe không rõ', 'cuộc', '5%'],
+  4: ['cuộc gọi bị rớt giữa chừng', 'cuộc', '2%'],
+  5: ['cuộc gọi có nút bấm không làm đúng ý', 'cuộc', '0,5%']
+};
+
+const isNew = i => i.pv != null && i.pv < 0.5 && i.v >= 0.5;
+function causeList(items, F) {
+  const live = items.filter(i => i.v >= 0.5);
+  if (!live.length) return '<p class="note">Không có cuộc gọi nào bị ảnh hưởng trong kỳ.</p>';
+  let h = '<div class="own"><div class="orow oh"><span>Nguyên nhân</span><span></span><span class="num">Số cuộc</span><span class="num">% lỗi</span></div>';
+  for (const [o, label] of OWNERS) {
+    const its = live.filter(i => i.owner === o).sort((a, b) => b.v - a.v);
+    if (!its.length) continue;
+    const gv = its.reduce((t, i) => t + i.v, 0);
+    h += `<div class="orow grp"><span class="nm">${label}</span><span class="otr"><span class="ofl" style="width:${gv / F * 100}%"></span></span><span class="num">${fmtInt(gv)}</span><span class="num">${fmt(gv / F * 100, 0)}%</span></div>`;
+    if (o === 'unk') continue;
+    its.forEach(i => {
+      const tags = (i.kind ? ` <span class="pill st-na">${i.kind}</span>` : '') + (isNew(i) ? ' <span class="pill st-warn">Mới</span>' : '') + (i.privacy ? ' <span class="pill st-below">Privacy</span>' : '');
+      h += `<div class="orow it" data-tip="${esc(`<b>${i.name}</b><br>Mã kỹ thuật: ${i.code}<br>Kỳ trước: ${fmtInt(i.pv || 0)} cuộc`)}"><span class="nm">${i.name}${tags}</span><span class="otr"><span class="ofl lt" style="width:${i.v / F * 100}%"></span></span><span class="num">${fmtInt(i.v)}</span><span class="num">${fmt(i.v / F * 100, 0)}%</span></div>`;
+    });
+  }
+  return h + '</div>';
+}
+const waitRow = (p95, limit) => `<div class="stats">${statBox('Thông thường', fmt(p95 * .45, 1) + ' s', 'một nửa số người')}${statBox('95 trên 100 người', '≤ ' + fmt(p95, 1) + ' s', `giới hạn ${limit}`)}${statBox('Lâu nhất', fmt(p95 * 1.7, 1) + ' s', '1 trên 100 người')}</div>`;
+
+function renderDrill(s, P, W, sp) {
+  const st = STAGES.find(x => x.id === state.stage);
+  const cur = STAGE_CAUSES[st.id](s), prev = STAGE_CAUSES[st.id](sp);
+  cur.items.forEach(i => { const p = prev.items.find(x => x.code === i.code && x.name === i.name); i.pv = p ? p.v : 0; });
+  const { F, N, items } = cur;
+  const kst = KPIS.filter(k => k.stage === st.id).map(k => statusOf(k, M[k.id](s), s));
+  const stStatus = kst.includes('below') ? 'below' : kst.includes('na') ? 'na' : kst.includes('floor') ? 'floor' : 'lead';
+
+  // Tóm tắt: con số, nguyên nhân chính, việc cần làm
+  let head;
+  if (st.id === 6) {
+    head = F > 0
+      ? `<b>${fmtInt(F)} cuộc gọi</b> thông tiếng mà không được mã hoá đầu cuối, trên ${fmtInt(N)} cuộc. Mục tiêu là 0, đây là sự cố bảo mật.`
+      : `<b>100%</b> trong ${fmtInt(N)} cuộc gọi thông tiếng đều được mã hoá đầu cuối. Không có sự cố bảo mật.`;
+  } else {
+    const [phrase, unitN, limit] = STAGE_HEAD[st.id];
+    const rate = F / N * 100;
+    head = `<b>${fmt(rate, rate < 1 ? 2 : 1)}%</b> ${phrase} (khoảng ${fmtInt(F)} trên ${fmtInt(N)} ${unitN}). Sàn cho phép tối đa ${limit}.`;
+    if (st.id === 1) head += ` Trong đó <b>reo chậm</b> (sau 5 giây) ${fmt(cur.slow / N * 100, 2)}%, <b>không reo</b> ${fmt(cur.none / N * 100, 2)}%.`;
+    if (st.id === 3) head += ` Tiếng đến chậm nhất ở 95/100 cuộc là ${fmt(M.lat(s), 0)} ms, giới hạn 400 ms.`;
+  }
+  const live = items.filter(i => i.v >= 0.5).sort((a, b) => b.v - a.v);
+  const biggest = live[0];
+  const flagged = live.find(i => i.privacy) || live.find(i => isNew(i) && i.v / F >= 0.1);
+  const main = flagged || biggest;
+  const why = i => [isNew(i) ? 'lỗi mới xuất hiện kỳ này' : '', i.privacy ? 'sự cố privacy' : ''].filter(Boolean).join(', ');
+  const share = i => fmt(i.v / F * 100, 0) + '% số cuộc bị ảnh hưởng';
+  let cause = '';
+  if (biggest) cause += `<p>Nguyên nhân lớn nhất: <b>${biggest.name}</b>, chiếm ${share(biggest)}${why(biggest) ? `, là ${why(biggest)}` : ''}.</p>`;
+  if (flagged && flagged !== biggest) cause += `<p>Cần chú ý: <b>${flagged.name}</b>, chiếm ${share(flagged)}, là ${why(flagged)}.</p>`;
+
+  // Phần bổ sung riêng của từng chặng
+  let extra = '';
+  if (st.id === 1) {
+    const fail = 100 - M.ring(s), ttr = M.ttr(s);
+    const fast = s.ringFast / s.ringOk, s3 = fast * Math.max(.6, Math.min(.97, 1.08 - ttr * .05));
+    const dist = [['≤ 3 giây', s3], ['3–5 giây', fast - s3], ['5–10 giây', (1 - fast) * .75, true], ['Trên 10 giây', (1 - fast) * .25, true]];
+    const byState = [['Đang mở app', .15, .35], ['App chạy nền', .9, .8], ['App đã bị tắt', 2.2, 1.8]];
+    extra = `<h5>Máy kia reo sau bao lâu? (trên các cuộc đã reo)</h5>${bars(dist.map(([l, v, hl]) => ({ label: l, v, val: fmt(v * 100, 1) + '%', hl, tip: `${l}: ${fmt(v * 100, 1)}% cuộc đã reo${hl ? ' · tính là reo chậm' : ''}` })), Math.max(...dist.map(x => x[1])))}
+      <div class="stats" style="margin-top:10px">${statBox('95/100 cuộc reo trong', fmt(ttr, 1) + ' s', 'dẫn đầu ≤ 3 s')}</div>
+      <h5 style="margin-top:16px">Theo trạng thái app của người nhận</h5><div class="stats">${byState.map(([l, x, t]) => statBox(l, fmt(fail * x / .925, 2) + '%', `không reo kịp · reo sau ${fmt(ttr * t, 1)} s (p95)`)).join('')}</div>
+      <p class="note">Màu cam là phần reo chậm. Reo chậm và không reo đều tập trung ở lúc app đã bị tắt, phải chờ push đánh thức.</p>`;
+  } else if (st.id === 2) {
+    extra = `<h5>Người dùng chờ bao lâu từ lúc nhấc máy tới khi nghe tiếng?</h5>${waitRow(M.a2a(s), '3 s')}`;
+  } else if (st.id === 3) {
+    const lat = M.lat(s);
+    const segs = [['Điện thoại → server', .15], ['Vào và ra mạng onion', .06], ['Đi qua 3 lớp onion', .47, true], ['Server → điện thoại', .16], ['Xử lý và đệm âm thanh', .16]];
+    extra = `<h5>Tiếng đến chậm bao lâu, chậm ở đâu? (${fmt(lat, 0)} ms ở 95/100 cuộc)</h5>
+      <div class="stack">${segs.map(([l, x, hl]) => `<span class="${hl ? 'hl' : ''}" style="flex:${x}" data-tip="${esc(`${l}: ${fmt(lat * x, 0)} ms`)}">${x > .12 ? fmt(lat * x, 0) + ' ms' : ''}</span>`).join('')}</div>
+      <div class="stack-lg">${segs.map(([l, x]) => `<span>${l}: <b class="num">${fmt(lat * x, 0)} ms</b></span>`).join('')}</div>
+      <p class="note">Mạng onion chiếm khoảng 53% thời gian, tức ${fmt(lat * .53, 0)} ms. Đây là cái giá có chủ đích để không ai biết ai gọi ai. Vẫn dưới giới hạn 400 ms, chưa đạt mức dẫn đầu 250 ms.</p>
+      <div class="stats" style="margin-top:10px">${statBox('Mất tiếng một chiều', fmt(s.ow / s.n * 100, 2) + '%', 'chỉ một bên nghe được')}</div>`;
+  } else if (st.id === 4) {
+    const tot = M.drop(s), b2 = tot / .855, avgDur = s.durW / s.n;
+    const dur = [['Dưới 1 phút', b2 * .5], ['1–5 phút', b2 * .8], ['5–30 phút', b2 * 1.2], ['Trên 30 phút', b2 * 2.4]];
+    extra = `<h5>Khi mất mạng, cuộc gọi có tự nối lại không?</h5>
+      <div class="stats">${statBox('Tự nối lại trong 30 giây', fmt(91 - tot * 2.5, 1) + '%', 'trên các lần mất mạng')}${statBox('Thời gian nối lại', fmt(2.4 + tot * .6, 1) + ' s', '95/100 lần')}${statBox('Mất mạng mỗi giờ gọi', fmt(tot / 100 * 8 / (avgDur / 60), 1) + ' lần')}</div>
+      <h5 style="margin-top:16px">Cuộc gọi càng dài có càng dễ rớt?</h5>${bars(dur.map(([l, v]) => ({ label: l, v, val: fmt(v, 2) + '%' })), Math.max(...dur.map(x => x[1])))}
+      <p class="note">Cuộc trên 30 phút rớt nhiều gấp khoảng 5 lần cuộc dưới 1 phút. Đây là nhóm cuộc gọi tư vấn, khám bệnh, giao dịch kéo dài.</p>`;
+  } else if (st.id === 5) {
+    const c = M.ctrl(s);
+    extra = `<h5>Nút bấm phản hồi nhanh tới đâu?</h5>
+      <div class="stats">${statBox('Máy khác dừng reo sau', fmt(1.4 + c, 1) + ' s', '95/100 lần, giới hạn 3 s')}${statBox('Bên kia thoát cuộc sau khi cúp', fmt(.6 + c / 2, 1) + ' s', '95/100 lần')}</div>
+      <p class="note">Mute không hoạt động được gắn nhãn Privacy và luôn được xếp lên đầu, kể cả khi số cuộc ít.</p>`;
+  } else {
+    extra = `<h5>Các lớp bảo vệ</h5>
+      <div class="stats">${statBox('Cuộc gọi dừng vì trao khoá lỗi', fmt(s.connFail * .15 / s.n * 100, 2) + '%', 'an toàn: không lộ tiếng')}${statBox('Thời gian bật mã hoá', fmt(290 + (s.connFail / s.n) * 4000, 0) + ' ms', '95/100 cuộc')}${statBox('Đi qua đủ 3 lớp onion', '100%')}${statBox('Lần bị hạ cấp bảo mật', '0', 'luôn phải bằng 0')}</div>
+      <p class="note">Trao khoá lỗi làm cuộc gọi dừng lại, không để lộ tiếng. Đó là lỗi thuộc nhóm Kết nối, không phải sự cố bảo mật.</p>`;
+  }
+
+  $('#drill').innerHTML = `<div class="dsum">
+      <div class="dsum-h"><div class="eyebrow" style="width:100%">${groupOf(st.id).title} · ${groupOf(st.id).sub}</div><h3>${st.name}</h3>${pill(stStatus)}<span class="dsum-p">${W.label} · ${state.plat === 'all' ? 'mọi platform' : PNAME[state.plat]}</span></div>
+      <p class="lead-line">${head}</p>${cause}
+    </div>
+    <div class="dbody">
+      <div><h5>${st.id === 6 ? 'Cuộc gọi bị ảnh hưởng do đâu?' : 'Lỗi do đâu?'}</h5>${causeList(items, F)}<p class="hint">Rê chuột vào từng dòng để xem mã kỹ thuật và số cuộc kỳ trước.</p></div>
+      <div>${extra}</div>
+    </div>`;
+}
+
+function renderPlatforms(W) {
+  const hb = buckets(state.view, state.view === 'day' ? 14 : state.view === 'week' ? 8 : 6);
+  const BR = [['Chrome', .6, .65], ['Safari', .22, -1.6], ['Edge', .10, .1], ['Firefox', .08, -.6]];
+  const rows = [];
+  PLATFORMS.forEach(p => {
+    rows.push({ name: p.name, sub: false, cells: hb.map(b => { const a = agg(b.a, b.b, [p.id]); return { v: M.gcr(a), n: a.n }; }) });
+    if (p.id === 'web') BR.forEach(([nm, sh, off]) => rows.push({ name: nm, sub: true, cells: hb.map(b => { const a = agg(b.a, b.b, ['web']); return { v: M.gcr(a) + off, n: a.n * sh }; }) }));
+  });
+  $('#heat-title').textContent = `Good Call Rate theo platform · ${state.view === 'day' ? '14 ngày' : state.view === 'week' ? '8 tuần' : '6 tháng'}`;
+  $('#heat').innerHTML = `<table class="heat"><thead><tr><th></th>${hb.map(b => `<th>${b.label}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th class="rh${r.sub ? ' sub' : ''}">${r.name}</th>${r.cells.map((c, i) => { const st = gcrStatus(c.v, c.n); return `<td class="st-${st}" data-tip="${esc(`<b>${r.name} · ${hb[i].long}</b><br>${st === 'na' ? 'Chưa đủ mẫu' : fmt(c.v, 1) + '% · ' + ST_LABEL[st][1]}<br>${fmtInt(c.n)} cuộc`)}">${st === 'na' ? '·' : fmt(c.v, 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+
+  // Pairs
+  const per = Object.fromEntries(PLATFORMS.map(p => { const a = agg(W.a, W.b, [p.id]); return [p.id, { g: M.gcr(a), n: a.n }]; }));
+  const N = PLATFORMS.reduce((t, p) => t + per[p.id].n, 0);
+  const PEN = { 'ios|android': .5, 'android|ios': .5, 'web|ios': .4, 'ios|web': .3, 'android|android': .3 };
+  $('#pairs').innerHTML = `<table class="heat"><thead><tr><th></th>${PLATFORMS.map(p => `<th>${p.name}</th>`).join('')}</tr></thead><tbody>${PLATFORMS.map(r => `<tr><th class="rh">${r.name}</th>${PLATFORMS.map(c => {
+    const n = N * (per[r.id].n / N) * (per[c.id].n / N);
+    const v = 100 - ((100 - per[r.id].g) + (100 - per[c.id].g)) / 2 - (PEN[r.id + '|' + c.id] || 0);
+    const st = gcrStatus(v, n);
+    return `<td class="st-${st}" data-tip="${esc(`<b>${r.name} gọi ${c.name}</b><br>${st === 'na' ? 'Chưa đủ mẫu' : fmt(v, 1) + '% · ' + ST_LABEL[st][1]}<br>${fmtInt(n)} cuộc`)}">${st === 'na' ? '·' : fmt(v, 1)}</td>`;
+  }).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function renderVersions(W, P) {
+  const lo = 90, hi = 100, pos = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  $('#versions').innerHTML = P.map(p => {
+    const vs = VERSIONS[p].map((v, i) => { const a = agg(W.a, W.b, [p], v.v); return { ...v, i, n: a.n, g: a.n ? M.gcr(a) : null }; }).filter(v => v.n > 0);
+    return `<div class="ver-p"><h5>${PNAME[p]}</h5>${vs.map((v, j) => {
+      const prev = j > 0 ? vs[j - 1] : null;
+      const d = prev ? v.g - prev.g : null;
+      const bad = d != null && d < -0.5;
+      const enough = v.n >= MIN_N;
+      return `<div class="vrow" data-tip="${esc(`<b>${PNAME[p]} ${v.v}</b><br>${enough ? fmt(v.g, 1) + '%' : 'Chưa đủ mẫu'} · ${fmtInt(v.n)} cuộc${v.rel ? `<br>Phát hành ${v.rel.split('-').reverse().join('/')}` : ''}`)}">
+        <span class="mono">${v.v}</span>
+        <span class="vtrack"><span class="ax"></span><span class="fz" style="left:${pos(GCR.floor)}%"></span>${enough ? `<span class="pt${bad ? ' bad' : ''}" style="left:${pos(v.g)}%"></span>` : ''}</span>
+        <span class="num">${enough ? fmt(v.g, 1) + '%' : '·'}</span>
+        <span class="vd">${!enough ? '<span class="delta-flat">Chưa đủ mẫu</span>' : d == null ? `<span class="delta-flat">${fmtInt(v.n)} cuộc</span>` : bad ? `<span class="pill st-below"><i>✕</i>Giảm ${fmt(-d, 1)} điểm %</span>` : delta(v.g, prev.g, true)}</span>
+      </div>`;
+    }).join('')}</div>`;
+  }).join('');
+}
+
+function renderBehav(s, sp, P, W) {
+  const sb = buckets(state.view, state.view === 'day' ? 14 : state.view === 'week' ? 8 : 6).map(b => agg(b.a, b.b, P));
+  const B = [
+    { k: 'Gọi lại ngay trong 60 giây', f: x => x.redial / x.n * 100, u: '%', d: 2, up: false, s: 'Cuộc trước có vấn đề' },
+    { k: 'Cuộc gọi dưới 10 giây', f: x => x.short / x.n * 100, u: '%', d: 2, up: false, s: 'Kiểu “alo alo… không nghe”' },
+    { k: 'Thời lượng trung bình', f: x => x.durW / x.n, u: ' phút', d: 1, up: true, s: 'Gọi lâu hơn là tin hơn' },
+    { k: 'Đánh giá sau cuộc gọi', f: x => x.ratingSum / x.ratingN, u: ' ★', d: 2, up: true, s: 'Hỏi 2% cuộc gọi' }];
+  $('#behav').innerHTML = B.map(b => `<div class="card tile"><span class="k">${b.k}</span><div class="row"><span class="v num">${fmt(b.f(s), b.d)}${b.u}</span>${spark(sb.map(b.f))}</div><span class="s">${delta(b.f(s), b.f(sp), b.up, b.u === '%' ? 'điểm %' : b.u.trim(), b.d)} · ${b.s}</span></div>`).join('');
+  const cov = s.reports / s.n * 100, ci = 1.96 * Math.sqrt((M.gcr(s) / 100) * (1 - M.gcr(s) / 100) / s.n) * 100;
+  const T = [
+    { k: 'Độ phủ report hai đầu', v: fmt(cov, 1) + '%', st: cov >= 90 ? 'floor' : 'below', s: 'Cần ≥ 90% để kết luận' },
+    { k: 'Lệch server và SDK', v: fmt(s.mismatch / s.n * 100, 1) + '%', st: 'floor', s: 'Số cuộc hai nguồn khác nhau' },
+    { k: 'Report đến muộn', v: fmt(s.late / s.n * 100, 1) + '%', st: 'floor', s: 'Số liệu có thể đổi nhẹ' },
+    { k: 'Cỡ mẫu', v: fmtInt(s.n), st: s.n >= MIN_N ? 'floor' : 'na', s: `Sai số ±${fmt(ci, 2)} điểm %` }];
+  $('#trust').innerHTML = T.map(t => `<div class="card tile"><span class="k">${t.k}</span><div class="row"><span class="v num">${t.v}</span><span class="pill st-${t.st}"><i>${t.st === 'floor' ? '✓' : t.st === 'na' ? '·' : '✕'}</i>${t.st === 'floor' ? 'Ổn' : t.st === 'na' ? 'Ít mẫu' : 'Thấp'}</span></div><span class="s">${t.s}</span></div>`).join('');
+}
+
+/* ---------- Tabs & events ---------- */
+function setTab(t) {
+  state.tab = t; save();
+  $('#tab-explain').setAttribute('aria-selected', t === 'explain');
+  $('#tab-board').setAttribute('aria-selected', t === 'board');
+  $('#p-explain').hidden = t !== 'explain';
+  $('#p-board').hidden = t !== 'board';
+  try { history.replaceState(null, '', t === 'board' ? '#scorecard' : '#giai-thich'); } catch (e) {}
+  if (t === 'board') renderBoard();
+}
+$('#tab-explain').onclick = () => setTab('explain');
+$('#tab-board').onclick = () => setTab('board');
+$('#f-view').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.view = b.dataset.v; save(); renderBoard(); };
+$('#f-plat').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.plat = b.dataset.v; save(); renderBoard(); };
+$('#stages').onclick = e => {
+  const b = e.target.closest('[data-stage]'); if (!b) return;
+  state.stage = +b.dataset.stage; save();
+  document.querySelectorAll('#stages .stage').forEach(x => x.setAttribute('aria-pressed', +x.dataset.stage === state.stage));
+  const P = plats(), W = windowFor(state.view);
+  renderDrill(agg(W.a, W.b, P), P, W, agg(W.prev.a, W.prev.b, P));
+};
+$('#explain-stages').onclick = e => {
+  const b = e.target.closest('[data-goto]'); if (!b) return;
+  state.stage = +b.dataset.goto; setTab('board');
+  requestAnimationFrame(() => $('#stages').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+};
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (state.tab === 'board') renderBoard(); }, 150); });
+
+renderExplain();
+setTab(state.tab === 'board' ? 'board' : 'explain');
+})();
+</script>
+
+</body>
+</html>
