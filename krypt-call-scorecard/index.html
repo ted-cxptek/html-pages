@@ -261,7 +261,10 @@ svg text { font-family: var(--font); }
 .vd { font-size: 12px; }
 
 .tile { display: grid; gap: 4px; }
-.tile .k { font-size: 12px; color: var(--ink-2); }
+.tile .k { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.info { all: unset; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 600 10px/14px Georgia, serif; text-align: center; cursor: help; flex: none; }
+.info:hover, .info:focus-visible { border-color: var(--ink); color: var(--ink); outline: none; }
+#tip { max-width: 280px; }
 .tile .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .tile .v { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
 .tile .s { font-size: 12px; color: var(--muted); }
@@ -721,6 +724,11 @@ document.addEventListener('pointermove', e => {
   else if (!(e.target.closest && e.target.closest('svg.lc'))) tip.hidden = true;
 });
 
+const tipAt = el => { const r = el.getBoundingClientRect(); showTip(el.dataset.tip, r.left, r.bottom); };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.info'); if (b) tipAt(b); });
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('.info')) tipAt(e.target); });
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('.info')) tip.hidden = true; });
+
 /* ---------- Sparkline ---------- */
 function spark(vals, w = 88, h = 26) {
   const v = vals.filter(x => x != null && isFinite(x));
@@ -1151,11 +1159,11 @@ function renderVersions(W, P) {
 function renderBehav(s, sp, P, W) {
   const sb = buckets(state.view, state.view === 'day' ? 14 : state.view === 'week' ? 8 : 6).map(b => agg(b.a, b.b, P));
   const B = [
-    { k: 'Gọi lại ngay trong 60 giây', f: x => x.redial / x.n * 100, u: '%', d: 2, up: false, s: 'Cuộc trước có vấn đề' },
-    { k: 'Cuộc gọi dưới 10 giây', f: x => x.short / x.n * 100, u: '%', d: 2, up: false, s: 'Kiểu “alo alo… không nghe”' },
-    { k: 'Thời lượng trung bình', f: x => x.durW / x.n, u: ' phút', d: 1, up: true, s: 'Gọi lâu hơn là tin hơn' },
-    { k: 'Đánh giá sau cuộc gọi', f: x => x.ratingSum / x.ratingN, u: ' ★', d: 2, up: true, s: 'Hỏi 2% cuộc gọi' }];
-  $('#behav').innerHTML = B.map(b => `<div class="card tile"><span class="k">${b.k}</span><div class="row"><span class="v num">${fmt(b.f(s), b.d)}${b.u}</span>${spark(sb.map(b.f))}</div><span class="s">${delta(b.f(s), b.f(sp), b.up, b.u === '%' ? 'điểm %' : b.u.trim(), b.d)} · ${b.s}</span></div>`).join('');
+    { k: 'Gọi lại ngay trong 60 giây', f: x => x.redial / x.n * 100, u: '%', d: 2, up: false, s: 'Cuộc trước có vấn đề', i: 'Người dùng ít khi báo lỗi, họ chỉ gọi lại. Tỉ lệ này tăng nghĩa là cuộc trước có vấn đề, kể cả khi máy đo vẫn tính đó là cuộc tốt.' },
+    { k: 'Cuộc gọi dưới 10 giây', f: x => x.short / x.n * 100, u: '%', d: 2, up: false, s: 'Kiểu “alo alo… không nghe”', i: 'Nhấc máy rồi tắt ngay vì không nghe được. Có cuộc ngắn là bình thường, nên xem xu hướng so với kỳ trước thay vì con số tuyệt đối.' },
+    { k: 'Thời lượng trung bình', f: x => x.durW / x.n, u: ' phút', d: 1, up: true, s: 'Gọi lâu hơn là tin hơn', i: 'Tín hiệu chậm: người dùng tin cuộc gọi thì nói lâu hơn. Giảm dần sau một bản app là dấu hiệu sớm họ đang chuyển sang app khác.' },
+    { k: 'Đánh giá sau cuộc gọi', f: x => x.ratingSum / x.ratingN, u: ' ★', d: 2, up: true, s: 'Hỏi 2% cuộc gọi', i: 'Ý kiến trực tiếp duy nhất của người dùng. Chỉ hỏi 2% số cuộc để không làm phiền. Sao thấp chỉ ra lỗi mà máy không đo được.' }];
+  $('#behav').innerHTML = B.map(b => `<div class="card tile"><span class="k">${b.k}<button class="info" type="button" aria-label="Vì sao cần: ${esc(b.i)}" data-tip="${esc(`<b>Vì sao cần</b><br>${b.i}`)}">i</button></span><div class="row"><span class="v num">${fmt(b.f(s), b.d)}${b.u}</span>${spark(sb.map(b.f))}</div><span class="s">${delta(b.f(s), b.f(sp), b.up, b.u === '%' ? 'điểm %' : b.u.trim(), b.d)} · ${b.s}</span></div>`).join('');
   const cov = s.reports / s.n * 100, ci = 1.96 * Math.sqrt((M.gcr(s) / 100) * (1 - M.gcr(s) / 100) / s.n) * 100;
   const T = [
     { k: 'Độ phủ report hai đầu', v: fmt(cov, 1) + '%', st: cov >= 90 ? 'floor' : 'below', s: 'Cần ≥ 90% để kết luận' },
