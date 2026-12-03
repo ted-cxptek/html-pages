@@ -294,6 +294,17 @@ svg text { font-family: var(--font); }
 .ofl.lt { opacity: .5; }
 @media (max-width: 480px) { .orow { grid-template-columns: minmax(0, 1fr) 56px 40px; } .orow .otr, .orow.oh span:nth-child(2) { display: none; } }
 .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.dprod { max-width: 760px; }
+.dprod h5 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.orow .code { display: block; font: 11px/1.4 var(--mono); color: var(--muted); }
+.tech { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.tech > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-2); list-style: none; display: flex; gap: 8px; align-items: center; }
+.tech > summary::-webkit-details-marker { display: none; }
+.tech > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.tech[open] > summary::before { transform: rotate(90deg); }
+.tech > summary span { font-weight: 400; color: var(--muted); }
+.tech > summary:hover { color: var(--ink); }
+.tech .dbody { margin-top: 14px; }
 .hero2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .hb { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .hb + .hb { border-left: 1px solid var(--line); padding-left: 16px; }
@@ -693,7 +704,7 @@ function buckets(view, count) {
 }
 
 /* ---------- Trạng thái ---------- */
-const state = { tab: 'explain', view: 'month', plat: 'all', stage: 2 };
+const state = { tab: 'explain', view: 'month', plat: 'all', stage: 2, tech: false };
 try { const s = JSON.parse(localStorage.getItem('krypt-scorecard') || '{}'); Object.assign(state, s); } catch (e) {}
 const save = () => { try { localStorage.setItem('krypt-scorecard', JSON.stringify(state)); } catch (e) {} };
 if (location.hash === '#scorecard') state.tab = 'board';
@@ -1007,7 +1018,7 @@ const STAGE_HEAD = {
 };
 
 const isNew = i => i.pv != null && i.pv < 0.5 && i.v >= 0.5;
-function causeList(items, F) {
+function causeList(items, F, detail) {
   const live = items.filter(i => i.v >= 0.5);
   if (!live.length) return '<p class="note">Không có cuộc gọi nào bị ảnh hưởng trong kỳ.</p>';
   let h = '<div class="own"><div class="orow oh"><span>Nguyên nhân</span><span></span><span class="num">Số cuộc</span><span class="num">% lỗi</span></div>';
@@ -1015,11 +1026,12 @@ function causeList(items, F) {
     const its = live.filter(i => i.owner === o).sort((a, b) => b.v - a.v);
     if (!its.length) continue;
     const gv = its.reduce((t, i) => t + i.v, 0);
-    h += `<div class="orow grp"><span class="nm">${label}</span><span class="otr"><span class="ofl" style="width:${gv / F * 100}%"></span></span><span class="num">${fmtInt(gv)}</span><span class="num">${fmt(gv / F * 100, 0)}%</span></div>`;
-    if (o === 'unk') continue;
+    const gtags = detail ? '' : (its.some(isNew) ? ' <span class="pill st-warn">Mới</span>' : '') + (its.some(i => i.privacy) ? ' <span class="pill st-below">Privacy</span>' : '');
+    h += `<div class="orow grp"><span class="nm">${label}${gtags}</span><span class="otr"><span class="ofl" style="width:${gv / F * 100}%"></span></span><span class="num">${fmtInt(gv)}</span><span class="num">${fmt(gv / F * 100, 0)}%</span></div>`;
+    if (!detail || o === 'unk') continue;
     its.forEach(i => {
       const tags = (i.kind ? ` <span class="pill st-na">${i.kind}</span>` : '') + (isNew(i) ? ' <span class="pill st-warn">Mới</span>' : '') + (i.privacy ? ' <span class="pill st-below">Privacy</span>' : '');
-      h += `<div class="orow it" data-tip="${esc(`<b>${i.name}</b><br>Mã kỹ thuật: ${i.code}<br>Kỳ trước: ${fmtInt(i.pv || 0)} cuộc`)}"><span class="nm">${i.name}${tags}</span><span class="otr"><span class="ofl lt" style="width:${i.v / F * 100}%"></span></span><span class="num">${fmtInt(i.v)}</span><span class="num">${fmt(i.v / F * 100, 0)}%</span></div>`;
+      h += `<div class="orow it" data-tip="${esc(`<b>${i.name}</b><br>Kỳ trước: ${fmtInt(i.pv || 0)} cuộc`)}"><span class="nm">${i.name}${tags}<span class="code">${i.code}</span></span><span class="otr"><span class="ofl lt" style="width:${i.v / F * 100}%"></span></span><span class="num">${fmtInt(i.v)}</span><span class="num">${fmt(i.v / F * 100, 0)}%</span></div>`;
     });
   }
   return h + '</div>';
@@ -1043,7 +1055,8 @@ function renderDrill(s, P, W, sp) {
   } else {
     const [phrase, unitN, limit] = STAGE_HEAD[st.id];
     const rate = F / N * 100;
-    head = `<b>${fmt(rate, rate < 1 ? 2 : 1)}%</b> ${phrase} (khoảng ${fmtInt(F)} trên ${fmtInt(N)} ${unitN}). Sàn cho phép tối đa ${limit}.`;
+    const prate = prev.F / prev.N * 100;
+    head = `<b>${fmt(rate, rate < 1 ? 2 : 1)}%</b> ${phrase} (khoảng ${fmtInt(F)} trên ${fmtInt(N)} ${unitN}), ${delta(rate, prate, false, 'điểm %', 2)} so với kỳ trước. Sàn cho phép tối đa ${limit}.`;
     if (st.id === 1) head += ` Trong đó <b>reo chậm</b> (sau 5 giây) ${fmt(cur.slow / N * 100, 2)}%, <b>không reo</b> ${fmt(cur.none / N * 100, 2)}%.`;
     if (st.id === 3) head += ` Tiếng đến chậm nhất ở 95/100 cuộc là ${fmt(M.lat(s), 0)} ms, giới hạn 400 ms.`;
   }
@@ -1100,10 +1113,13 @@ function renderDrill(s, P, W, sp) {
       <div class="dsum-h"><div class="eyebrow" style="width:100%">${groupOf(st.id).title} · ${groupOf(st.id).sub}</div><h3>${st.name}</h3>${pill(stStatus)}<span class="dsum-p">${W.label} · ${state.plat === 'all' ? 'mọi platform' : PNAME[state.plat]}</span></div>
       <p class="lead-line">${head}</p>${cause}
     </div>
-    <div class="dbody">
-      <div><h5>${st.id === 6 ? 'Cuộc gọi bị ảnh hưởng do đâu?' : 'Lỗi do đâu?'}</h5>${causeList(items, F)}<p class="hint">Rê chuột vào từng dòng để xem mã kỹ thuật và số cuộc kỳ trước.</p></div>
-      <div>${extra}</div>
-    </div>`;
+    <div class="dprod"><h5>${st.id === 6 ? 'Cuộc gọi bị ảnh hưởng do đâu?' : 'Lỗi do đâu, ai sửa được?'}</h5>${causeList(items, F, false)}</div>
+    <details class="tech"${state.tech ? ' open' : ''}><summary>Chi tiết kỹ thuật <span>· cho team SDK, Server</span></summary>
+      <div class="dbody">
+        <div><h5>Từng nguyên nhân và mã lỗi</h5>${causeList(items, F, true)}<p class="hint">Rê chuột vào từng dòng để xem số cuộc kỳ trước.</p></div>
+        <div>${extra}</div>
+      </div>
+    </details>`;
 }
 
 function renderPlatforms(W) {
@@ -1172,6 +1188,7 @@ $('#tab-explain').onclick = () => setTab('explain');
 $('#tab-board').onclick = () => setTab('board');
 $('#f-view').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.view = b.dataset.v; save(); renderBoard(); };
 $('#f-plat').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.plat = b.dataset.v; save(); renderBoard(); };
+$('#drill').addEventListener('toggle', e => { if (e.target.matches('.tech')) { state.tech = e.target.open; save(); } }, true);
 $('#stages').onclick = e => {
   const b = e.target.closest('[data-stage]'); if (!b) return;
   state.stage = +b.dataset.stage; save();
