@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Krypt Call Metric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --ink:#15181d; --ink2:#4a525e; --ink3:#7a838f;
+  --line:#e2e6eb; --accent:#3a5bd9; --accent-soft:#e8edfc;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#b26a00; --warn-soft:#fdf1dc; --bad:#c0352b; --bad-soft:#fbe5e3;
+  --muted-soft:#eceef1; --bar:#3a5bd9; --bar2:#9aaeea;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --ink:#e9ecf1; --ink2:#aeb5c0; --ink3:#7d8591;
+    --line:#2a2f38; --accent:#8aa2ff; --accent-soft:#1f2740;
+    --ok:#4cc27f; --ok-soft:#14301f; --warn:#f0b04a; --warn-soft:#352812; --bad:#ff7b70; --bad-soft:#3a1a18;
+    --muted-soft:#242830; --bar:#8aa2ff; --bar2:#47578f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --ink:#e9ecf1; --ink2:#aeb5c0; --ink3:#7d8591;
+  --line:#2a2f38; --accent:#8aa2ff; --accent-soft:#1f2740;
+  --ok:#4cc27f; --ok-soft:#14301f; --warn:#f0b04a; --warn-soft:#352812; --bad:#ff7b70; --bad-soft:#3a1a18;
+  --muted-soft:#242830; --bar:#8aa2ff; --bar2:#47578f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:4px 0 0}
+.tabs{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:10px}
+.tabs button{border:0;background:transparent;color:var(--ink2);font:inherit;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.banner{background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+.banner b{color:var(--warn)}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;min-width:0}
+section.card h2{font-size:16px;margin:0 0 4px}
+section.card h3{font-size:14px;margin:0 0 8px}
+.hint{color:var(--ink3);font-size:12.5px;margin:0 0 12px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:8px}
+.step{background:var(--panel2);border-radius:10px;padding:12px}
+.step .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:12px;margin-right:6px}
+.step p{margin:6px 0 0;color:var(--ink2);font-size:13px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink3);font-weight:600;font-size:12px;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td .why{color:var(--ink3);font-size:12px;margin-top:2px}
+.ac{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 6px;white-space:nowrap}
+input[type=number],input[type=text],select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;width:92px;text-align:right}
+input[type=text]{text-align:left;width:100%}
+select{text-align:left;width:auto;max-width:100%}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.unit{color:var(--ink3);font-size:12px;margin-left:4px}
+td.ucol,th.ucol{color:var(--ink3);font-size:12px;white-space:nowrap;padding-left:2px;font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.na{background:var(--muted-soft);color:var(--ink3)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.warnline{color:var(--bad);font-size:12.5px;margin-top:8px}
+.calc-out{font-size:22px;font-weight:700}
+.subtabs{display:flex;justify-content:flex-start;margin-bottom:16px}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;font-size:14.5px;line-height:1.65}
+.story .meta{color:var(--ink3);font-size:12.5px;margin:0 0 8px}
+.story h3{font-size:17px;margin:22px 0 8px}
+.story h3:first-of-type{margin-top:4px}
+.story blockquote{margin:0 0 12px;padding:12px 16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:15.5px}
+.story blockquote p{margin:0}
+.story ul{padding-left:20px;margin:6px 0 10px}
+.story li{margin:2px 0}
+.story p{margin:6px 0}
+.acbox{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--panel)}
+.acbox summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.acbox summary::-webkit-details-marker{display:none}
+.acbox summary::before{content:"";flex:0 0 auto;width:8px;height:8px;margin-top:8px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(-45deg);transition:transform .15s}
+.acbox[open] summary::before{transform:rotate(45deg)}
+.acbox summary .ac{margin-top:2px}
+.acbox summary .t{flex:1;min-width:0}
+.acbody{padding:4px 16px 14px 38px;border-top:1px solid var(--line)}
+.acbody > ul > li > ul{list-style:none;margin:4px 0 12px;background:var(--panel2);border-radius:8px;padding:8px 12px}
+.kw{display:inline-block;min-width:46px;color:var(--accent);font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.story-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px}
+@media (max-width:520px){.story{padding:14px}.acbody{padding:4px 12px 12px 14px}}
+/* dashboard */
+.hero{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:stretch}
+.big{font-size:56px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.big small{font-size:22px;color:var(--ink3);font-weight:600}
+.kv{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--ink2);font-size:13px;margin-top:10px}
+.kv b{color:var(--ink)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:3px solid var(--line);min-width:0}
+.kpi.ok{border-top-color:var(--ok)} .kpi.warn{border-top-color:var(--warn)} .kpi.bad{border-top-color:var(--bad)}
+.kpi .t{font-size:12.5px;color:var(--ink2);min-height:36px}
+.kpi .v{font-size:28px;font-weight:700;margin:6px 0 2px}
+.kpi .m{font-size:12px;color:var(--ink3)}
+.funnel .row{display:grid;grid-template-columns:minmax(0,170px) 1fr 110px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.funnel .lab{color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
+.track{background:var(--panel2);border-radius:6px;height:22px;position:relative;overflow:hidden}
+.fill{background:var(--bar);height:100%;border-radius:6px}
+.funnel .val{text-align:right;font-variant-numeric:tabular-nums}
+.funnel .val small{color:var(--ink3)}
+.stack{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:8px 0}
+.stack div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart{position:relative;width:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+svg text{fill:var(--ink3);font-size:11px;font-family:inherit}
+.bars .row{display:grid;grid-template-columns:minmax(0,150px) 1fr 64px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.note{font-size:12px;color:var(--ink3);margin-top:8px}
+@media (max-width:520px){
+  .big{font-size:44px}
+  .funnel .row{grid-template-columns:minmax(0,110px) 1fr 84px}
+  .bars .row{grid-template-columns:minmax(0,100px) 1fr 56px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>User Story: Krypt Call Metric</h1>
+      <p class="sub">User Story với 12 AC và bảng tính để PO chốt số, xem trước dashboard.</p>
+    </div>
+    <div class="tabs" role="tablist" id="toptabs">
+      <button role="tab" id="tab-story" aria-selected="true" data-top="story">User Story</button>
+      <button role="tab" id="tab-calc" aria-selected="false" data-top="calc">Bảng tính</button>
+    </div>
+  </header>
+
+  <div id="view-story">
+    <div class="story-tools">
+      <span class="hint" style="margin:0">Bấm vào từng AC để mở hoặc thu gọn.</span>
+      <div class="btns" style="margin:0"><button class="btn" id="open-all">Mở tất cả</button><button class="btn" id="close-all">Thu gọn tất cả</button></div>
+    </div>
+    <article class="story"><p class="meta">Cập nhật 2026-12-04 · Ted</p><h3>User statement</h3><blockquote><p><strong>Là PO của Krypt call</strong>, tôi muốn theo dõi chất lượng cuộc gọi qua một bộ metric chung, <strong>để</strong> biết cuộc gọi đã đủ tốt để mở rộng chưa và cần ưu tiên sửa ở đâu.</p></blockquote><p>Story có 12 AC. Mỗi AC là một metric PO thấy trên dashboard, đi theo hành trình cuộc gọi: gọi đi → đổ chuông → nhấc máy → kết nối → trong cuộc → kết thúc. Cách thu thập và cách tính do các team kỹ thuật thống nhất khi implement.</p><h3>Quy tắc chung (áp cho mọi AC)</h3><ul><li><strong>Đếm theo cuộc gọi:</strong> một cuộc gọi chỉ được đếm một lần, kể cả khi nhiều thiết bị của cùng một tài khoản cùng reo, hoặc dữ liệu bị gửi lại.</li><li><strong>Kỳ xem:</strong> mọi metric xem được theo ngày, tuần, tháng; mặc định là tuần.</li><li><strong>Chiều cắt:</strong> mọi metric cắt được theo platform (iOS, Android, Web, Desktop), phiên bản app, phiên bản SDK và loại cuộc gọi (audio, video, có chia sẻ màn hình).</li><li><strong>Mục tiêu:</strong> metric có mục tiêu thì hiển thị trạng thái Đạt / Cảnh báo / Không đạt. Giá trị mục tiêu do PO chốt.</li><li><strong>Cỡ mẫu:</strong> mọi con số hiển thị kèm số cuộc gọi dùng để tính.</li><li><strong>Privacy:</strong> không thu thập định danh người dùng, định danh cố định của thiết bị hay nội dung cuộc gọi.</li></ul><h3>Acceptance criteria</h3><p>Mỗi AC gồm phần định nghĩa ngắn cho PO, và các kịch bản Given/When/Then để kiểm chứng. Bấm vào tên AC để mở hoặc thu gọn.</p><details class="acbox" id="ac1"><summary><span class="ac">AC1</span> <span class="t">Tỷ lệ cuộc gọi tốt (con số chính): trong các cuộc gọi đã nhấc máy, bao nhiêu % kết nối được, nghe rõ và không bị rớt</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> Krypt call đã đủ tốt để mở rộng chưa?</p><p><strong>Định nghĩa:</strong> số cuộc gọi tốt / số cuộc gọi đã nhấc máy. Một cuộc gọi là tốt khi đạt cả ba điều kiện: kết nối thành công trong T giây (AC4, AC5), chất lượng âm thanh, video và chia sẻ màn hình đạt ngưỡng (AC6), và không bị rớt (AC7).</p><p><strong>Hiển thị:</strong> con số đầu tiên trên dashboard, so với mục tiêu, kèm trạng thái Đạt / Cảnh báo / Không đạt, mức thay đổi so với kỳ trước và cỡ mẫu.</p><p><strong>Mục tiêu:</strong> PO chốt tỷ lệ tối thiểu.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>1.1 PO xem con số chính</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> dashboard tải xong</li><li><strong class="kw">Then</strong> PO thấy Tỷ lệ cuộc gọi tốt, mục tiêu, trạng thái, mức thay đổi so với tuần trước và cỡ mẫu</li></ul><p><strong>1.2 Cuộc gọi tốt</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã được nhấc máy và kết nối thành công trong T giây</li><li><strong class="kw">And</strong> chất lượng âm thanh, video và chia sẻ màn hình đạt ngưỡng suốt cuộc gọi</li><li><strong class="kw">When</strong> một bên chủ động cúp máy</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là cuộc gọi tốt</li></ul><p><strong>1.3 Kết nối thất bại</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã được nhấc máy</li><li><strong class="kw">When</strong> hai bên không nghe được nhau trong T giây</li><li><strong class="kw">Then</strong> cuộc gọi được đếm vào mẫu số nhưng không phải cuộc gọi tốt</li></ul><p><strong>1.4 Chất lượng không đạt</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> chất lượng âm thanh, video hoặc chia sẻ màn hình không đạt ngưỡng ở AC6</li><li><strong class="kw">Then</strong> cuộc gọi không phải cuộc gọi tốt</li></ul><p><strong>1.5 Rớt cuộc</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> cuộc gọi bị rớt theo định nghĩa ở AC7</li><li><strong class="kw">Then</strong> cuộc gọi không phải cuộc gọi tốt</li></ul><p><strong>1.6 Cuộc gọi không được nhấc</strong></p><ul><li><strong class="kw">Given</strong> người nhận từ chối, không trả lời, máy bận, hoặc người gọi huỷ</li><li><strong class="kw">When</strong> cuộc gọi kết thúc</li><li><strong class="kw">Then</strong> cuộc gọi không được đếm vào AC1</li></ul><p><strong>1.7 Nhiều thiết bị cùng reo</strong></p><ul><li><strong class="kw">Given</strong> người nhận đăng nhập trên 3 thiết bị và cả 3 cùng reo</li><li><strong class="kw">When</strong> một thiết bị nhấc máy và cuộc gọi diễn ra tốt</li><li><strong class="kw">Then</strong> dashboard đếm đúng 1 cuộc gọi tốt</li></ul><p><strong>1.8 Dữ liệu bị gửi lại</strong></p><ul><li><strong class="kw">Given</strong> dữ liệu của một cuộc gọi được gửi lên hai lần (gửi lại do lỗi mạng hoặc gửi bù sau khi app crash)</li><li><strong class="kw">When</strong> dashboard tổng hợp</li><li><strong class="kw">Then</strong> cuộc gọi vẫn chỉ được đếm 1 lần</li></ul><p><strong>1.9 Chưa đủ mẫu</strong></p><ul><li><strong class="kw">Given</strong> số cuộc gọi trong kỳ dưới cỡ mẫu tối thiểu (AC12)</li><li><strong class="kw">When</strong> PO xem AC1</li><li><strong class="kw">Then</strong> dashboard hiển thị &quot;Chưa đủ dữ liệu&quot; thay cho Đạt / Không đạt</li></ul></div></details><details class="acbox" id="ac2"><summary><span class="ac">AC2</span> <span class="t">Tỷ lệ đổ chuông thành công: bao nhiêu % cuộc gọi đi làm máy người nhận reo kịp trong N giây</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> gọi đi thì máy người nhận có reo kịp không?</p><p><strong>Định nghĩa:</strong> số cuộc gọi có ít nhất một thiết bị của người nhận reo trong N giây kể từ lúc bấm gọi / tổng số cuộc gọi đi.</p><p><strong>Hiển thị:</strong> tỷ lệ so với mục tiêu; thời gian từ lúc bấm gọi tới lúc máy reo (p50, p95); tách theo trạng thái app của người nhận: đang mở, chạy nền, đã tắt (reo qua push).</p><p><strong>Mục tiêu:</strong> PO chốt N và tỷ lệ tối thiểu.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>2.1 PO xem tỷ lệ đổ chuông</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem AC2</li><li><strong class="kw">Then</strong> PO thấy tỷ lệ đổ chuông, thời gian reo p50, p95, và tỷ lệ tách theo trạng thái app của người nhận</li></ul><p><strong>2.2 Reo kịp</strong></p><ul><li><strong class="kw">Given</strong> người gọi bấm gọi</li><li><strong class="kw">When</strong> một thiết bị của người nhận reo trong vòng N giây</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là đổ chuông thành công</li></ul><p><strong>2.3 Reo muộn</strong></p><ul><li><strong class="kw">Given</strong> người gọi bấm gọi</li><li><strong class="kw">When</strong> thiết bị của người nhận chỉ reo sau N giây</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là đổ chuông thất bại</li><li><strong class="kw">And</strong> thời gian reo thực tế vẫn được ghi vào p50, p95</li></ul><p><strong>2.4 Không máy nào reo</strong></p><ul><li><strong class="kw">Given</strong> người gọi bấm gọi</li><li><strong class="kw">When</strong> không thiết bị nào của người nhận reo cho tới khi cuộc gọi kết thúc</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là đổ chuông thất bại, và lý do được đưa sang AC10</li></ul><p><strong>2.5 Người gọi huỷ sớm</strong></p><ul><li><strong class="kw">Given</strong> người gọi bấm gọi</li><li><strong class="kw">When</strong> người gọi huỷ trước N giây và chưa máy nào reo</li><li><strong class="kw">Then</strong> cuộc gọi bị loại khỏi AC2</li></ul><p><strong>2.6 App người nhận đang tắt</strong></p><ul><li><strong class="kw">Given</strong> app của người nhận đã bị tắt hoặc chạy nền</li><li><strong class="kw">When</strong> người gọi bấm gọi và máy người nhận reo qua push</li><li><strong class="kw">Then</strong> cuộc gọi được đếm như mọi cuộc khác, và nằm trong nhóm &quot;chạy nền&quot; hoặc &quot;đã tắt&quot;</li></ul><p><strong>2.7 Nhiều thiết bị</strong></p><ul><li><strong class="kw">Given</strong> người nhận đăng nhập trên nhiều thiết bị</li><li><strong class="kw">When</strong> các thiết bị reo vào những thời điểm khác nhau</li><li><strong class="kw">Then</strong> thời gian reo của cuộc gọi tính theo thiết bị reo sớm nhất</li><li><strong class="kw">And</strong> cuộc gọi chỉ được đếm 1 lần</li></ul><p><strong>2.8 Cuộc gọi không rời được máy người gọi</strong></p><ul><li><strong class="kw">Given</strong> người gọi bấm gọi khi máy mất mạng hoặc gặp lỗi</li><li><strong class="kw">When</strong> cuộc gọi không tới được hệ thống</li><li><strong class="kw">Then</strong> cuộc gọi vẫn được đếm là đổ chuông thất bại, không bị mất khỏi số liệu</li></ul></div></details><details class="acbox" id="ac3"><summary><span class="ac">AC3</span> <span class="t">Tỷ lệ nhấc máy: bao nhiêu % cuộc gọi được người nhận bắt máy, và nếu không thì vì sao (từ chối, không trả lời, bận hay lỗi hệ thống)</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> người nhận có bắt máy không? Nếu không, là do người dùng hay do hệ thống?</p><p><strong>Định nghĩa:</strong> số cuộc gọi được nhấc máy / số cuộc gọi đã tới được người nhận. &quot;Tới được người nhận&quot; nghĩa là có ít nhất một thiết bị đã reo, hoặc hệ thống đã báo máy bận. Mỗi cuộc gọi có đúng một kết quả:</p><ul><li>Nhấc máy · người dùng</li><li>Từ chối · người dùng</li><li>Không trả lời (hết thời gian chờ) · người dùng</li><li>Người gọi huỷ · người dùng</li><li>Máy bận · người dùng</li><li>Lỗi hệ thống · hệ thống, chuyển sang AC10</li></ul><p><strong>Hiển thị:</strong> tỷ lệ nhấc máy, biểu đồ phân bố 6 kết quả, và thời gian từ lúc reo tới lúc nhấc máy (p50, p95) để biết thời gian chờ hiện tại có quá ngắn không.</p><p><strong>Mục tiêu:</strong> không đặt ngưỡng cho tỷ lệ nhấc máy vì đây là hành vi người dùng. PO chốt tỷ lệ tối đa cho kết quả &quot;Lỗi hệ thống&quot;.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>3.1 Nhấc máy</strong></p><ul><li><strong class="kw">Given</strong> máy người nhận đang reo</li><li><strong class="kw">When</strong> người nhận nhấc máy</li><li><strong class="kw">Then</strong> cuộc gọi có kết quả &quot;Nhấc máy&quot; và được chuyển sang AC4 để xét kết nối</li></ul><p><strong>3.2 Từ chối</strong></p><ul><li><strong class="kw">Given</strong> máy người nhận đang reo</li><li><strong class="kw">When</strong> người nhận bấm từ chối</li><li><strong class="kw">Then</strong> cuộc gọi có kết quả &quot;Từ chối&quot;</li></ul><p><strong>3.3 Không trả lời</strong></p><ul><li><strong class="kw">Given</strong> máy người nhận đang reo</li><li><strong class="kw">When</strong> hết thời gian chờ mà không ai nhấc</li><li><strong class="kw">Then</strong> cuộc gọi có kết quả &quot;Không trả lời&quot;</li></ul><p><strong>3.4 Người gọi huỷ khi đang reo</strong></p><ul><li><strong class="kw">Given</strong> máy người nhận đang reo</li><li><strong class="kw">When</strong> người gọi huỷ trước khi có người nhấc</li><li><strong class="kw">Then</strong> cuộc gọi có kết quả &quot;Người gọi huỷ&quot;</li></ul><p><strong>3.5 Máy bận</strong></p><ul><li><strong class="kw">Given</strong> người nhận đang trong một cuộc gọi khác</li><li><strong class="kw">When</strong> có cuộc gọi mới tới</li><li><strong class="kw">Then</strong> cuộc gọi có kết quả &quot;Máy bận&quot;, được tính vào phân bố nhưng không tính là lỗi</li></ul><p><strong>3.6 Nhiều thiết bị, một máy nhấc</strong></p><ul><li><strong class="kw">Given</strong> người nhận đăng nhập trên 3 thiết bị và cả 3 cùng reo</li><li><strong class="kw">When</strong> thiết bị thứ nhất nhấc máy</li><li><strong class="kw">Then</strong> cuộc gọi được đếm 1 lần với kết quả &quot;Nhấc máy&quot;</li><li><strong class="kw">And</strong> việc hai thiết bị còn lại dừng reo không tạo ra thêm kết quả &quot;Không trả lời&quot;</li></ul><p><strong>3.7 Nhiều thiết bị, một máy từ chối</strong></p><ul><li><strong class="kw">Given</strong> người nhận đăng nhập trên 3 thiết bị và cả 3 cùng reo</li><li><strong class="kw">When</strong> một thiết bị bấm từ chối</li><li><strong class="kw">Then</strong> cuộc gọi được đếm 1 lần với kết quả &quot;Từ chối&quot;</li><li><strong>Lưu ý:</strong> kịch bản này giả định một máy từ chối thì cả cuộc gọi kết thúc; cần sửa nếu sản phẩm xử lý khác</li></ul><p><strong>3.8 Bấm nhấc nhưng hệ thống không nhận</strong></p><ul><li><strong class="kw">Given</strong> máy người nhận đang reo</li><li><strong class="kw">When</strong> người nhận bấm nhấc máy nhưng hệ thống không ghi nhận được (lỗi mạng, hoặc cuộc gọi đã bị huỷ ở phía server)</li><li><strong class="kw">Then</strong> cuộc gọi có kết quả &quot;Lỗi hệ thống&quot;, lý do được đưa sang AC10</li><li><strong class="kw">And</strong> cuộc gọi không bị tính nhầm là &quot;Không trả lời&quot;</li></ul><p><strong>3.9 Không máy nào reo</strong></p><ul><li><strong class="kw">Given</strong> người gọi đã bấm gọi</li><li><strong class="kw">When</strong> không thiết bị nào của người nhận reo</li><li><strong class="kw">Then</strong> cuộc gọi không được đếm vào AC3; trường hợp này thuộc AC2</li></ul></div></details><details class="acbox" id="ac4"><summary><span class="ac">AC4</span> <span class="t">Tỷ lệ kết nối thành công: sau khi nhấc máy, bao nhiêu % cuộc gọi hai bên nghe được nhau trong T giây</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> nhấc máy rồi, hai bên có nói chuyện được với nhau không?</p><p><strong>Định nghĩa:</strong> số cuộc gọi kết nối thành công / số cuộc gọi đã nhấc máy. Kết nối thành công khi, trong T giây sau khi nhấc máy, mỗi bên đều nghe được bên kia (thông hai chiều).</p><p><strong>Hiển thị:</strong> tỷ lệ so với mục tiêu, kèm phân bố các cuộc thất bại theo bước bị dừng: quyền micro/camera, kết nối mạng, nhận âm thanh, phát âm thanh, kết nối chậm, mất tiếng một chiều.</p><p><strong>Mục tiêu:</strong> PO chốt T và tỷ lệ tối thiểu. PO chốt thêm hai điểm: cuộc gọi mà người dùng từ chối quyền micro (4.5), và cuộc gọi mà người dùng cúp khi đang chờ kết nối (4.6), có tính vào AC4 không.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>4.1 Kết nối thành công</strong></p><ul><li><strong class="kw">Given</strong> người nhận đã nhấc máy</li><li><strong class="kw">When</strong> trong T giây, mỗi bên đều nghe được bên kia</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là kết nối thành công</li></ul><p><strong>4.2 Kết nối quá chậm</strong></p><ul><li><strong class="kw">Given</strong> người nhận đã nhấc máy</li><li><strong class="kw">When</strong> sau T giây hai bên mới nghe được nhau</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là thất bại, ở bước &quot;kết nối chậm&quot;</li></ul><p><strong>4.3 Chỉ một chiều nghe được</strong></p><ul><li><strong class="kw">Given</strong> người nhận đã nhấc máy</li><li><strong class="kw">When</strong> người gọi nghe được người nhận, nhưng người nhận không nghe được người gọi</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là thất bại, ở bước &quot;mất tiếng một chiều&quot;</li></ul><p><strong>4.4 Nhận được dữ liệu nhưng không phát ra tiếng</strong></p><ul><li><strong class="kw">Given</strong> người nhận đã nhấc máy và thiết bị vẫn nhận được dữ liệu âm thanh</li><li><strong class="kw">When</strong> thiết bị không phát được tiếng ra loa</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là thất bại, ở bước &quot;phát âm thanh&quot;</li></ul><p><strong>4.5 Người nhận từ chối quyền micro</strong></p><ul><li><strong class="kw">Given</strong> người nhận nhấc máy và từ chối cấp quyền micro khi được hỏi</li><li><strong class="kw">When</strong> cuộc gọi không truyền được âm thanh</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là thất bại trong AC4, vì người dùng thật sự không nói chuyện được</li><li><strong class="kw">And</strong> lý do được xếp vào nhóm &quot;Môi trường thiết bị&quot; ở AC10, không tính là lỗi hệ thống</li><li><strong class="kw">And</strong> nếu PO muốn, dashboard hiển thị thêm tỷ lệ kết nối không tính lỗi môi trường thiết bị</li></ul><p><strong>4.6 Người dùng cúp khi đang chờ kết nối</strong></p><ul><li><strong class="kw">Given</strong> người nhận đã nhấc máy nhưng hai bên chưa nghe được nhau</li><li><strong class="kw">When</strong> một bên cúp máy trước T giây</li><li><strong class="kw">Then</strong> cuộc gọi được xử lý theo quyết định của PO: tính là thất bại, hoặc loại khỏi mẫu số</li></ul><p><strong>4.7 Cuộc gọi không được nhấc</strong></p><ul><li><strong class="kw">Given</strong> người nhận từ chối, không trả lời, hoặc người gọi huỷ trước khi có người nhấc</li><li><strong class="kw">When</strong> cuộc gọi kết thúc</li><li><strong class="kw">Then</strong> cuộc gọi không được đếm vào AC4</li></ul><p><strong>4.8 Hai máy cùng nhấc gần như cùng lúc</strong></p><ul><li><strong class="kw">Given</strong> người nhận có nhiều thiết bị đang reo</li><li><strong class="kw">When</strong> hai thiết bị cùng bấm nhấc máy gần như cùng lúc và hệ thống chọn một thiết bị</li><li><strong class="kw">Then</strong> AC4 chỉ xét kết nối của thiết bị được chọn</li><li><strong class="kw">And</strong> thiết bị không được chọn không làm cuộc gọi bị tính là thất bại</li></ul></div></details><details class="acbox" id="ac5"><summary><span class="ac">AC5</span> <span class="t">Thời gian kết nối: từ lúc nhấc máy tới lúc hai bên nói chuyện được phải chờ bao nhiêu giây</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> nhấc máy xong phải chờ bao lâu mới nói được?</p><p><strong>Định nghĩa:</strong> thời gian từ lúc người nhận bấm nhấc máy tới lúc hai bên nghe được nhau, chỉ tính trên các cuộc kết nối thành công (AC4).</p><p><strong>Hiển thị:</strong> p50 và p95 theo kỳ, so với mục tiêu; cắt thêm theo loại mạng (Wi-Fi, di động).</p><p><strong>Mục tiêu:</strong> PO chốt mức p95 tối đa (giây).</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>5.1 PO xem thời gian kết nối</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem AC5</li><li><strong class="kw">Then</strong> PO thấy p50, p95, mục tiêu và trạng thái Đạt / Cảnh báo / Không đạt</li></ul><p><strong>5.2 Đo đúng điểm bắt đầu và kết thúc</strong></p><ul><li><strong class="kw">Given</strong> người nhận bấm nhấc máy</li><li><strong class="kw">When</strong> hai bên nghe được nhau sau 2 giây</li><li><strong class="kw">Then</strong> thời gian kết nối của cuộc gọi là 2 giây</li></ul><p><strong>5.3 Chỉ tính cuộc kết nối thành công</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã nhấc máy nhưng kết nối thất bại</li><li><strong class="kw">When</strong> dashboard tính AC5</li><li><strong class="kw">Then</strong> cuộc gọi không được đưa vào p50, p95; nó đã được đếm là thất bại ở AC4</li></ul><p><strong>5.4 App chuyển sang nền khi đang kết nối</strong></p><ul><li><strong class="kw">Given</strong> người nhận nhấc máy rồi chuyển app sang nền trước khi hai bên nghe được nhau</li><li><strong class="kw">When</strong> kết nối hoàn tất</li><li><strong class="kw">Then</strong> thời gian kết nối đúng bằng thời gian thực đã trôi qua, không bị sai do app ở nền</li></ul><p><strong>5.5 Cắt theo loại mạng</strong></p><ul><li><strong class="kw">Given</strong> có cuộc gọi qua Wi-Fi và qua mạng di động trong kỳ</li><li><strong class="kw">When</strong> PO chọn cắt theo loại mạng</li><li><strong class="kw">Then</strong> PO thấy p50, p95 riêng cho từng loại mạng</li></ul><p><strong>5.6 Vượt mục tiêu</strong></p><ul><li><strong class="kw">Given</strong> p95 của kỳ lớn hơn mức tối đa PO đã chốt</li><li><strong class="kw">When</strong> PO xem AC5</li><li><strong class="kw">Then</strong> AC5 hiển thị trạng thái Không đạt</li></ul></div></details><details class="acbox" id="ac6"><summary><span class="ac">AC6</span> <span class="t">Chất lượng âm thanh, video và chia sẻ màn hình: bao nhiêu % cuộc gọi nghe rõ, nhìn rõ, chia sẻ màn hình mượt, không bị trễ và không mất tiếng một chiều</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> trong cuộc gọi có nghe rõ, nhìn rõ không? Khi chia sẻ màn hình, bên kia có thấy rõ và kịp thời không?</p><p><strong>Định nghĩa:</strong> số cuộc gọi có chất lượng đạt / số cuộc gọi đã kết nối thành công. Chất lượng đạt khi mọi chỉ số áp dụng cho cuộc gọi đó đều đạt ngưỡng:</p><ul><li><strong>Âm thanh</strong> (mọi cuộc gọi): điểm chất lượng ước tính (MOS, thang 1–5), độ trễ một chiều, tỷ lệ mất gói, jitter.</li><li><strong>Mất tiếng một chiều</strong> (mọi cuộc gọi): không có đoạn nào một bên nghe được còn bên kia không nghe được, kéo dài quá X giây.</li><li><strong>Video</strong> (chỉ cuộc gọi video): độ phân giải, số khung hình mỗi giây, tổng thời gian hình bị đứng.</li><li><strong>Chia sẻ màn hình</strong> (chỉ cuộc gọi có chia sẻ màn hình): bắt đầu chia sẻ thành công; thời gian từ lúc bấm chia sẻ tới lúc bên kia thấy màn hình; độ nét (đọc được chữ trên màn hình); số khung hình mỗi giây; tổng thời gian màn hình chia sẻ bị đứng.</li></ul><p><strong>Hiển thị:</strong> tỷ lệ đạt chung, và tỷ lệ đạt riêng cho âm thanh, video, chia sẻ màn hình; phân bố từng chỉ số (p50, p95); tỷ lệ cuộc gọi bị mất tiếng một chiều; tỷ lệ bắt đầu chia sẻ màn hình thành công; cắt thêm theo loại mạng.</p><p><strong>Mục tiêu:</strong> PO chốt ngưỡng của từng chỉ số, X, và tỷ lệ đạt tối thiểu.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>6.1 PO xem chất lượng cuộc gọi</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem AC6</li><li><strong class="kw">Then</strong> PO thấy tỷ lệ đạt chung, tỷ lệ đạt của âm thanh, video và chia sẻ màn hình tách riêng, cùng p50, p95 của từng chỉ số</li></ul><p><strong>6.2 Chất lượng đạt</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> mọi chỉ số áp dụng cho cuộc gọi đều đạt ngưỡng và không có mất tiếng một chiều</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là chất lượng đạt</li></ul><p><strong>6.3 Một chỉ số âm thanh không đạt</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> MOS thấp hơn ngưỡng, hoặc độ trễ, mất gói hay jitter vượt ngưỡng</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là chất lượng không đạt</li><li><strong class="kw">And</strong> dashboard cho biết chỉ số nào không đạt</li></ul><p><strong>6.4 Mất tiếng một chiều</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> trong cuộc có một đoạn một bên không nghe được bên kia, kéo dài quá X giây</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là chất lượng không đạt và được tính vào tỷ lệ mất tiếng một chiều</li></ul><p><strong>6.5 Mất tiếng rất ngắn</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> đoạn mất tiếng một chiều ngắn hơn X giây</li><li><strong class="kw">Then</strong> cuộc gọi không bị tính là mất tiếng một chiều</li></ul><p><strong>6.6 Người dùng tự mute, tắt camera hoặc dừng chia sẻ</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> một bên tự bấm mute, tự tắt camera, hoặc tự dừng chia sẻ màn hình</li><li><strong class="kw">Then</strong> khoảng thời gian đó không bị tính là mất tiếng, hình bị đứng hay màn hình chia sẻ bị đứng</li></ul><p><strong>6.7 Cuộc gọi chỉ có âm thanh</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi là cuộc gọi audio và không có chia sẻ màn hình</li><li><strong class="kw">When</strong> dashboard tính AC6</li><li><strong class="kw">Then</strong> cuộc gọi chỉ được xét theo chỉ số âm thanh, không tính vào tỷ lệ của video và chia sẻ màn hình</li></ul><p><strong>6.8 Video bị đứng hình</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi video đã kết nối thành công, âm thanh đạt ngưỡng</li><li><strong class="kw">When</strong> tổng thời gian hình bị đứng vượt ngưỡng</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là video không đạt, và cả cuộc gọi là chất lượng không đạt</li></ul><p><strong>6.9 Bắt đầu chia sẻ màn hình thành công</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> một bên bấm chia sẻ màn hình và bên kia thấy màn hình trong thời gian cho phép</li><li><strong class="kw">Then</strong> lần chia sẻ được đếm là bắt đầu thành công, kèm thời gian tới lúc bên kia thấy màn hình</li></ul><p><strong>6.10 Không bắt đầu được chia sẻ màn hình</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> một bên bấm chia sẻ màn hình nhưng bên kia không thấy màn hình</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là chia sẻ màn hình không đạt, và cả cuộc gọi là chất lượng không đạt</li><li><strong class="kw">And</strong> lý do được đưa sang AC10</li></ul><p><strong>6.11 Người dùng từ chối quyền chia sẻ màn hình</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> người dùng bấm chia sẻ màn hình rồi từ chối quyền mà hệ điều hành hỏi, hoặc tự huỷ trước khi chọn màn hình</li><li><strong class="kw">Then</strong> lần chia sẻ đó không bị tính là lỗi hệ thống, và được đếm riêng trong nhóm &quot;Môi trường thiết bị&quot; ở AC10</li></ul><p><strong>6.12 Màn hình chia sẻ bị đứng hoặc mờ</strong></p><ul><li><strong class="kw">Given</strong> đang chia sẻ màn hình</li><li><strong class="kw">When</strong> tổng thời gian màn hình bị đứng vượt ngưỡng, hoặc độ nét thấp hơn ngưỡng</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là chia sẻ màn hình không đạt</li></ul><p><strong>6.13 Platform không đo được một chỉ số</strong></p><ul><li><strong class="kw">Given</strong> một platform không đo được một chỉ số nào đó (ví dụ độ trễ một chiều)</li><li><strong class="kw">When</strong> dashboard tính AC6</li><li><strong class="kw">Then</strong> chỉ số đó được ghi là &quot;không đo được&quot; và không làm cuộc gọi bị tính là không đạt</li><li><strong class="kw">And</strong> dashboard cho biết tỷ lệ cuộc gọi có chỉ số &quot;không đo được&quot;</li></ul></div></details><details class="acbox" id="ac7"><summary><span class="ac">AC7</span> <span class="t">Tỷ lệ rớt cuộc: bao nhiêu % cuộc gọi đang nói chuyện thì bị ngắt hẳn, không phải do người dùng tự cúp</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> người dùng bị ngắt cuộc gọi giữa chừng thường xuyên tới mức nào?</p><p><strong>Định nghĩa:</strong> số cuộc gọi bị rớt / số cuộc gọi đã kết nối thành công. Rớt cuộc là khi cuộc gọi kết thúc không phải do một bên chủ động cúp, hoặc bị gián đoạn mà không kết nối lại được trong Y giây. Các lần gián đoạn đã kết nối lại được thuộc AC8.</p><p><strong>Hiển thị:</strong> tỷ lệ rớt so với mục tiêu; cắt thêm theo loại mạng.</p><p><strong>Mục tiêu:</strong> PO chốt Y (dùng chung với AC8) và tỷ lệ rớt tối đa.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>7.1 PO xem tỷ lệ rớt cuộc</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem AC7</li><li><strong class="kw">Then</strong> PO thấy tỷ lệ rớt, mục tiêu và trạng thái Đạt / Cảnh báo / Không đạt</li></ul><p><strong>7.2 Người dùng tự cúp</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> một bên bấm cúp máy</li><li><strong class="kw">Then</strong> cuộc gọi không bị tính là rớt</li></ul><p><strong>7.3 Gián đoạn không kết nối lại được</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> kết nối bị mất và không kết nối lại được trong Y giây</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là rớt, và lý do được đưa sang AC10</li></ul><p><strong>7.4 Gián đoạn rồi kết nối lại được</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> kết nối bị gián đoạn nhưng kết nối lại được trong Y giây</li><li><strong class="kw">Then</strong> cuộc gọi không bị tính là rớt; lần gián đoạn được tính ở AC8</li></ul><p><strong>7.5 App crash giữa cuộc</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> app của một bên bị crash hoặc bị hệ điều hành tắt</li><li><strong class="kw">Then</strong> cuộc gọi được đếm là rớt</li><li><strong class="kw">And</strong> cuộc gọi vẫn có trong số liệu, kể cả khi thiết bị bị crash chưa gửi được dữ liệu ngay</li></ul><p><strong>7.6 Thiết bị bị đăng xuất giữa cuộc</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> thiết bị của một bên bị đăng xuất hoặc bị thu hồi quyền</li><li><strong class="kw">Then</strong> cuộc gọi không bị tính là rớt, và được đếm riêng ở nhóm &quot;kết thúc do thu hồi thiết bị&quot;</li></ul></div></details><details class="acbox" id="ac8"><summary><span class="ac">AC8</span> <span class="t">Tỷ lệ kết nối lại: khi đang nói chuyện mà bị mất kết nối, bao nhiêu % lần app nối lại được để cuộc gọi tiếp tục, và người dùng phải chờ bao lâu</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> khi gặp sự cố mạng giữa cuộc, app có cứu được cuộc gọi không?</p><p><strong>Định nghĩa:</strong> số lần gián đoạn được kết nối lại trong Y giây / tổng số lần gián đoạn, trên các cuộc gọi đã kết nối thành công. Một cuộc gọi có thể bị gián đoạn nhiều lần; mỗi lần được tính riêng.</p><p><strong>Kèm theo:</strong></p><ul><li><strong>Tỷ lệ gián đoạn:</strong> số cuộc gọi có ít nhất một lần gián đoạn / số cuộc gọi đã kết nối thành công.</li><li><strong>Thời gian kết nối lại:</strong> từ lúc mất kết nối tới lúc hai bên nghe được nhau trở lại (p50, p95).</li><li><strong>Quan hệ với AC7:</strong> tỷ lệ rớt ≈ tỷ lệ gián đoạn × (1 − tỷ lệ kết nối lại). Khi AC7 xấu đi, AC8 cho biết là do gián đoạn nhiều hơn (thường do mạng) hay do kết nối lại kém đi (thường do app).</li></ul><p><strong>Hiển thị:</strong> tỷ lệ kết nối lại so với mục tiêu, tỷ lệ gián đoạn, thời gian kết nối lại p50 và p95; cắt thêm theo loại mạng và theo nguyên nhân gián đoạn (mất mạng, đổi mạng, app vào nền).</p><p><strong>Mục tiêu:</strong> PO chốt Y (dùng chung với AC7), tỷ lệ kết nối lại tối thiểu, và thời gian kết nối lại p95 tối đa.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>8.1 PO xem tỷ lệ kết nối lại</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem AC8</li><li><strong class="kw">Then</strong> PO thấy tỷ lệ kết nối lại, tỷ lệ gián đoạn, thời gian kết nối lại p50, p95 và trạng thái so với mục tiêu</li></ul><p><strong>8.2 Kết nối lại thành công</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> kết nối bị mất rồi hai bên nghe được nhau trở lại trong Y giây</li><li><strong class="kw">Then</strong> lần gián đoạn được đếm là kết nối lại thành công, kèm thời gian kết nối lại</li></ul><p><strong>8.3 Không kết nối lại được</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công</li><li><strong class="kw">When</strong> kết nối bị mất và không nối lại được trong Y giây</li><li><strong class="kw">Then</strong> lần gián đoạn được đếm là kết nối lại thất bại</li><li><strong class="kw">And</strong> cuộc gọi được đếm là rớt ở AC7</li></ul><p><strong>8.4 Chuyển mạng giữa cuộc</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đang diễn ra qua Wi-Fi</li><li><strong class="kw">When</strong> thiết bị chuyển sang mạng di động và hai bên nghe được nhau trở lại trong Y giây</li><li><strong class="kw">Then</strong> đây là một lần gián đoạn kết nối lại thành công, nguyên nhân &quot;đổi mạng&quot;</li></ul><p><strong>8.5 Nhiều lần gián đoạn trong một cuộc</strong></p><ul><li><strong class="kw">Given</strong> một cuộc gọi bị gián đoạn 3 lần</li><li><strong class="kw">When</strong> 2 lần đầu kết nối lại được, lần thứ 3 thì không</li><li><strong class="kw">Then</strong> AC8 ghi nhận 3 lần gián đoạn, 2 lần thành công</li><li><strong class="kw">And</strong> cuộc gọi được đếm 1 lần ở tỷ lệ gián đoạn, và 1 lần là rớt ở AC7</li></ul><p><strong>8.6 Hai bên cùng báo một lần gián đoạn</strong></p><ul><li><strong class="kw">Given</strong> mạng của người gọi bị mất</li><li><strong class="kw">When</strong> cả hai thiết bị đều ghi nhận mất kết nối cùng lúc</li><li><strong class="kw">Then</strong> đây chỉ được đếm là một lần gián đoạn, không phải hai</li></ul><p><strong>8.7 Người dùng cúp trong lúc đang chờ kết nối lại</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đang bị gián đoạn và app đang thử kết nối lại</li><li><strong class="kw">When</strong> một bên cúp máy trước Y giây</li><li><strong class="kw">Then</strong> lần gián đoạn được xử lý theo quyết định của PO: tính là kết nối lại thất bại, hoặc loại khỏi mẫu số</li></ul><p><strong>8.8 Cuộc gọi không bị gián đoạn</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi đã kết nối thành công và không lần nào bị mất kết nối</li><li><strong class="kw">When</strong> dashboard tính AC8</li><li><strong class="kw">Then</strong> cuộc gọi được tính vào mẫu số của tỷ lệ gián đoạn, nhưng không có trong tỷ lệ kết nối lại</li></ul></div></details><details class="acbox" id="ac9"><summary><span class="ac">AC9</span> <span class="t">Platform và phiên bản lỗi nhiều nhất: lỗi đang tập trung ở iOS, Android, Web, Desktop, hay ở phiên bản app nào</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> vấn đề đang tập trung ở platform nào, phiên bản nào?</p><p><strong>Định nghĩa:</strong> với mỗi metric AC1, AC2, AC4, AC6, AC7, AC8, xếp hạng các nhóm theo tỷ lệ thất bại và theo số cuộc gọi thất bại. Nhóm gồm:</p><ul><li>Platform (iOS, Android, Web, Desktop); trình duyệt với Web.</li><li>Phiên bản app, phiên bản SDK, phiên bản hệ điều hành.</li><li>Cặp platform người gọi → người nhận (ví dụ iOS gọi Web).</li></ul><p><strong>Hiển thị:</strong> bảng xếp hạng các nhóm tệ nhất, có đánh dấu nhóm tệ hơn mức chung rõ rệt.</p><p><strong>Mục tiêu:</strong> không có ngưỡng riêng; dùng mục tiêu của từng metric gốc.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>9.1 PO xem nơi lỗi nhiều nhất</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO chọn một metric, ví dụ AC4</li><li><strong class="kw">Then</strong> PO thấy bảng xếp hạng platform và phiên bản theo tỷ lệ thất bại của metric đó, nhóm tệ nhất ở trên cùng</li></ul><p><strong>9.2 Xếp theo tỷ lệ hoặc theo số lượng</strong></p><ul><li><strong class="kw">Given</strong> một nhóm có tỷ lệ thất bại cao nhưng ít cuộc gọi, một nhóm khác tỷ lệ thấp hơn nhưng nhiều cuộc gọi thất bại hơn</li><li><strong class="kw">When</strong> PO chuyển giữa xếp theo tỷ lệ và xếp theo số lượng</li><li><strong class="kw">Then</strong> thứ tự hai nhóm đổi theo cách xếp đã chọn</li></ul><p><strong>9.3 Nhóm chưa đủ mẫu</strong></p><ul><li><strong class="kw">Given</strong> một nhóm có số cuộc gọi dưới cỡ mẫu tối thiểu (AC12)</li><li><strong class="kw">When</strong> PO xem bảng xếp hạng</li><li><strong class="kw">Then</strong> nhóm đó được ghi &quot;Chưa đủ mẫu&quot; và không được xếp hạng</li></ul><p><strong>9.4 Lỗi chỉ xảy ra giữa hai platform cụ thể</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi từ iOS tới Web thất bại nhiều, còn iOS tới iOS và Web tới Web đều bình thường</li><li><strong class="kw">When</strong> PO xem xếp hạng theo cặp platform</li><li><strong class="kw">Then</strong> cặp &quot;iOS → Web&quot; xuất hiện trong nhóm tệ nhất</li></ul><p><strong>9.5 Đánh dấu nhóm tệ bất thường</strong></p><ul><li><strong class="kw">Given</strong> tỷ lệ thất bại của một phiên bản tệ hơn mức chung rõ rệt</li><li><strong class="kw">When</strong> PO xem bảng xếp hạng</li><li><strong class="kw">Then</strong> phiên bản đó được đánh dấu nổi bật</li></ul><p><strong>9.6 Phiên bản mới phát hành</strong></p><ul><li><strong class="kw">Given</strong> một phiên bản app hoặc SDK mới được phát hành</li><li><strong class="kw">When</strong> có cuộc gọi từ phiên bản đó</li><li><strong class="kw">Then</strong> phiên bản đó tự xuất hiện trong bảng, không cần cấu hình thêm</li></ul><p><strong>9.7 Xem sâu vào một nhóm</strong></p><ul><li><strong class="kw">Given</strong> PO thấy một nhóm tệ nhất</li><li><strong class="kw">When</strong> PO chọn nhóm đó</li><li><strong class="kw">Then</strong> PO thấy lý do thất bại (AC10) của riêng nhóm đó</li></ul></div></details><details class="acbox" id="ac10"><summary><span class="ac">AC10</span> <span class="t">Lý do thất bại: cuộc gọi hỏng là do mạng, do thiết bị người dùng, do app hay do server</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> cuộc gọi hỏng vì đâu, và việc sửa thuộc về phần nào?</p><p><strong>Định nghĩa:</strong> mỗi cuộc gọi thất bại ở AC2, AC4, AC6, AC7, và kết quả &quot;Lỗi hệ thống&quot; ở AC3, được xếp vào đúng một nhóm lý do:</p><ul><li>Mạng của người dùng</li><li>Môi trường thiết bị: từ chối quyền micro, camera hay chia sẻ màn hình; app bị hệ điều hành tắt</li><li>App / SDK</li><li>Server</li><li>Chưa rõ lý do</li></ul><p><strong>Hiển thị:</strong> tỷ lệ của mỗi nhóm trên tổng số cuộc gọi thất bại, cắt được theo metric gốc và theo platform; xem sâu tới mã lỗi chi tiết.</p><p><strong>Mục tiêu:</strong> PO chốt tỷ lệ tối đa của nhóm &quot;Chưa rõ lý do&quot;.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>10.1 PO xem lý do thất bại</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem AC10</li><li><strong class="kw">Then</strong> PO thấy tỷ lệ của 5 nhóm lý do, và lọc được theo metric gốc (ví dụ chỉ các cuộc thất bại ở AC4)</li></ul><p><strong>10.2 Mỗi cuộc gọi một lý do</strong></p><ul><li><strong class="kw">Given</strong> một cuộc gọi thất bại</li><li><strong class="kw">When</strong> dashboard tổng hợp AC10</li><li><strong class="kw">Then</strong> cuộc gọi nằm trong đúng một nhóm, và tổng tỷ lệ của 5 nhóm là 100%</li></ul><p><strong>10.3 Hai bên báo hai lý do khác nhau</strong></p><ul><li><strong class="kw">Given</strong> người gọi báo lỗi app, còn người nhận báo lỗi mạng, trong cùng một cuộc gọi</li><li><strong class="kw">When</strong> dashboard tổng hợp AC10</li><li><strong class="kw">Then</strong> cuộc gọi được xếp vào một nhóm lý do duy nhất theo quy tắc chung</li><li><strong class="kw">And</strong> khi xem sâu, PO vẫn thấy lý do của từng bên</li></ul><p><strong>10.4 Lỗi do môi trường thiết bị</strong></p><ul><li><strong class="kw">Given</strong> người nhận từ chối quyền micro (AC4, kịch bản 4.5)</li><li><strong class="kw">When</strong> dashboard tổng hợp AC10</li><li><strong class="kw">Then</strong> cuộc gọi nằm trong nhóm &quot;Môi trường thiết bị&quot;, không nằm trong nhóm App/SDK hay Server</li></ul><p><strong>10.5 Lỗi server</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi thất bại vì server không phản hồi hoặc trả lỗi</li><li><strong class="kw">When</strong> dashboard tổng hợp AC10</li><li><strong class="kw">Then</strong> cuộc gọi nằm trong nhóm &quot;Server&quot;</li></ul><p><strong>10.6 Không xác định được lý do</strong></p><ul><li><strong class="kw">Given</strong> cuộc gọi thất bại nhưng không có đủ thông tin để biết lý do</li><li><strong class="kw">When</strong> dashboard tổng hợp AC10</li><li><strong class="kw">Then</strong> cuộc gọi nằm trong nhóm &quot;Chưa rõ lý do&quot;, và nhóm này luôn hiển thị, không bị ẩn</li></ul><p><strong>10.7 Xem mã lỗi chi tiết</strong></p><ul><li><strong class="kw">Given</strong> PO thấy một nhóm lý do chiếm tỷ lệ lớn</li><li><strong class="kw">When</strong> PO chọn nhóm đó</li><li><strong class="kw">Then</strong> PO thấy danh sách mã lỗi chi tiết trong nhóm, xếp theo số cuộc gọi</li></ul><p><strong>10.8 &quot;Chưa rõ lý do&quot; quá nhiều</strong></p><ul><li><strong class="kw">Given</strong> tỷ lệ nhóm &quot;Chưa rõ lý do&quot; vượt mức tối đa PO đã chốt</li><li><strong class="kw">When</strong> PO xem AC10</li><li><strong class="kw">Then</strong> AC10 hiển thị trạng thái Không đạt, cho biết dữ liệu chưa đủ để biết nguyên nhân</li></ul></div></details><details class="acbox" id="ac11"><summary><span class="ac">AC11</span> <span class="t">Xu hướng và bản phát hành: chất lượng tốt lên hay xấu đi qua từng tuần, và sau mỗi bản phát hành mới</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> chất lượng đang tốt lên hay xấu đi? Bản phát hành mới có tốt hơn bản cũ không?</p><p><strong>Định nghĩa:</strong> mỗi metric AC1–AC8 xem được theo chuỗi thời gian, mặc định theo tuần, có đánh dấu ngày phát hành app/SDK; và so sánh được phiên bản mới với phiên bản trước trong cùng một khoảng thời gian.</p><p><strong>Hiển thị:</strong> đường theo thời gian kèm vạch mục tiêu và vạch phát hành; bảng so sánh hai phiên bản.</p><p><strong>Mục tiêu:</strong> không có ngưỡng riêng; dùng mục tiêu của từng metric gốc.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>11.1 PO xem xu hướng</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard</li><li><strong class="kw">When</strong> PO xem xu hướng của một metric, ví dụ AC1</li><li><strong class="kw">Then</strong> PO thấy đường theo tuần của các tuần gần nhất, vạch mục tiêu, và vạch đánh dấu từng lần phát hành</li></ul><p><strong>11.2 Đổi kỳ xem</strong></p><ul><li><strong class="kw">Given</strong> PO đang xem xu hướng theo tuần</li><li><strong class="kw">When</strong> PO chuyển sang theo ngày hoặc theo tháng</li><li><strong class="kw">Then</strong> đường xu hướng được tính lại theo kỳ đã chọn</li></ul><p><strong>11.3 So sánh hai phiên bản</strong></p><ul><li><strong class="kw">Given</strong> có cuộc gọi từ cả phiên bản mới và phiên bản trước trong cùng một khoảng thời gian</li><li><strong class="kw">When</strong> PO chọn so sánh hai phiên bản</li><li><strong class="kw">Then</strong> PO thấy các metric AC1–AC8 của hai phiên bản đặt cạnh nhau, kèm cỡ mẫu của mỗi bên</li></ul><p><strong>11.4 Bản mới tệ hơn</strong></p><ul><li><strong class="kw">Given</strong> một metric của phiên bản mới tệ hơn phiên bản trước rõ rệt</li><li><strong class="kw">When</strong> PO xem bảng so sánh</li><li><strong class="kw">Then</strong> metric đó được đánh dấu là xấu đi</li></ul><p><strong>11.5 Bản mới chưa đủ mẫu</strong></p><ul><li><strong class="kw">Given</strong> phiên bản mới vừa phát hành, số cuộc gọi còn dưới cỡ mẫu tối thiểu (AC12)</li><li><strong class="kw">When</strong> PO xem bảng so sánh</li><li><strong class="kw">Then</strong> phiên bản mới hiển thị &quot;Chưa đủ dữ liệu&quot;, không kết luận tốt hơn hay tệ hơn</li></ul><p><strong>11.6 Kỳ chưa kết thúc</strong></p><ul><li><strong class="kw">Given</strong> tuần hiện tại chưa kết thúc</li><li><strong class="kw">When</strong> PO xem xu hướng</li><li><strong class="kw">Then</strong> điểm của tuần hiện tại được đánh dấu là &quot;đang cập nhật&quot;, khác với các tuần đã chốt</li></ul></div></details><details class="acbox" id="ac12"><summary><span class="ac">AC12</span> <span class="t">Độ tin cậy số liệu: đã có đủ cuộc gọi và đủ dữ liệu để tin các con số ở trên chưa</span></summary><div class="acbody"><p><strong>Câu hỏi:</strong> số liệu đã đủ để tin và để ra quyết định chưa?</p><p><strong>Định nghĩa:</strong></p><ul><li><strong>Cỡ mẫu:</strong> số cuộc gọi trong mẫu số của từng metric.</li><li><strong>Độ phủ:</strong> số cuộc gọi có đủ dữ liệu để kết luận / tổng số cuộc gọi thực tế.</li><li><strong>Dữ liệu đến muộn:</strong> tỷ lệ dữ liệu đến sau khi kỳ đã được tổng hợp.</li></ul><p><strong>Hiển thị:</strong> cỡ mẫu và độ phủ nằm cạnh con số chính (AC1), và có cho từng platform.</p><p><strong>Mục tiêu:</strong> PO chốt cỡ mẫu tối thiểu và độ phủ tối thiểu.</p><p><strong>Kịch bản kiểm chứng</strong></p><p><strong>12.1 PO xem độ tin cậy</strong></p><ul><li><strong class="kw">Given</strong> PO mở dashboard, kỳ xem là tuần trước</li><li><strong class="kw">When</strong> PO xem con số chính (AC1)</li><li><strong class="kw">Then</strong> ngay cạnh đó PO thấy cỡ mẫu, độ phủ và tỷ lệ dữ liệu đến muộn</li></ul><p><strong>12.2 Cỡ mẫu quá nhỏ</strong></p><ul><li><strong class="kw">Given</strong> số cuộc gọi của một metric trong kỳ dưới cỡ mẫu tối thiểu</li><li><strong class="kw">When</strong> PO xem metric đó</li><li><strong class="kw">Then</strong> metric hiển thị &quot;Chưa đủ dữ liệu&quot; thay cho Đạt / Không đạt</li></ul><p><strong>12.3 Độ phủ thấp</strong></p><ul><li><strong class="kw">Given</strong> nhiều cuộc gọi thực tế trong kỳ không có đủ dữ liệu, khiến độ phủ dưới mức tối thiểu</li><li><strong class="kw">When</strong> PO xem dashboard</li><li><strong class="kw">Then</strong> các metric bị ảnh hưởng hiển thị &quot;Chưa đủ dữ liệu&quot;, kèm độ phủ thực tế</li></ul><p><strong>12.4 Dữ liệu đến muộn</strong></p><ul><li><strong class="kw">Given</strong> dữ liệu của một cuộc gọi tuần trước tới sau khi tuần đó đã được tổng hợp (ví dụ gửi bù sau khi app crash)</li><li><strong class="kw">When</strong> dữ liệu được nhận</li><li><strong class="kw">Then</strong> cuộc gọi được tính vào đúng tuần diễn ra cuộc gọi, không tính vào tuần nhận được</li><li><strong class="kw">And</strong> tỷ lệ dữ liệu đến muộn được cập nhật</li></ul><p><strong>12.5 Một platform có độ phủ thấp</strong></p><ul><li><strong class="kw">Given</strong> độ phủ chung đạt, nhưng độ phủ của một platform dưới mức tối thiểu</li><li><strong class="kw">When</strong> PO xem số liệu theo platform</li><li><strong class="kw">Then</strong> platform đó được đánh dấu &quot;Chưa đủ dữ liệu&quot;</li></ul><p><strong>12.6 Phiên bản cũ chưa gửi đủ dữ liệu</strong></p><ul><li><strong class="kw">Given</strong> một số người dùng còn dùng phiên bản app/SDK cũ, chưa gửi đủ dữ liệu cho các metric mới</li><li><strong class="kw">When</strong> dashboard tính các metric</li><li><strong class="kw">Then</strong> cuộc gọi từ phiên bản cũ không làm sai kết quả, và được tính là cuộc gọi không đủ dữ liệu trong độ phủ</li></ul></div></details></article>
+  </div>
+
+  <div id="view-calc" hidden>
+  <div class="subtabs"><div class="tabs" role="tablist">
+      <button role="tab" id="tab-plan" aria-selected="true" data-tab="plan">Chốt số</button>
+      <button role="tab" id="tab-dash" aria-selected="false" data-tab="dash">Dashboard</button>
+  </div></div>
+
+  <div class="banner"><b>Số liệu mẫu.</b> Mọi con số tuần/nền tảng/lý do đang là ví dụ để thấy dashboard chạy. Ngưỡng và mục tiêu là đề xuất khởi điểm, chưa phải số đã chốt. Số bạn sửa được lưu trên trình duyệt này.</div>
+
+  <!-- ================= PLAN ================= -->
+  <div id="view-plan">
+    <section class="card" id="how">
+      <h2>PO chốt số theo 4 bước</h2>
+      <p class="hint">Có hai loại số khác nhau. <b>Ngưỡng</b> định nghĩa thế nào là "kịp", "rõ", "rớt": lấy từ cảm nhận người dùng và ít khi đổi. <b>Mục tiêu</b> nói bao nhiêu % phải đạt: lấy từ số đo thật và nâng dần.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><b>Chốt ngưỡng trước</b><p>Hỏi: người dùng bắt đầu thấy "lỗi" ở đâu? N, T, X, Y và ngưỡng âm thanh/video đặt theo cảm nhận, không theo số hiện tại của hệ thống.</p></div>
+        <div class="step"><span class="n">2</span><b>Đo baseline 2–4 tuần</b><p>Chạy dashboard với mục tiêu tạm. Chưa đánh giá team nào. Kiểm tra độ phủ (AC12) đủ chưa.</p></div>
+        <div class="step"><span class="n">3</span><b>Đặt mục tiêu từ baseline</b><p>Đạt = mức muốn có trong 1 quý (thường baseline + vài điểm %). Cảnh báo = gần baseline. Dưới baseline = Không đạt.</p></div>
+        <div class="step"><span class="n">4</span><b>Xem lại mỗi quý</b><p>Ngưỡng giữ nguyên để so được theo thời gian. Mục tiêu nâng dần khi đã đạt ổn định.</p></div>
+      </div>
+    </section>
+
+    <section class="card" id="defs-card">
+      <h2>1 · Ngưỡng định nghĩa</h2>
+      <p class="hint">Mỗi ngưỡng trả lời một câu hỏi "thế nào là đủ tốt với người dùng". Cột lý do là cách tôi sẽ lập luận nếu là PO.</p>
+      <div class="tbl-wrap"><table id="defs"><thead><tr><th>AC</th><th>Ngưỡng</th><th class="num">Giá trị</th><th class="ucol">Đơn vị</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card" id="pol-card">
+      <h2>2 · Các trường hợp biên PO cần quyết</h2>
+      <p class="hint">Mỗi lựa chọn làm thay đổi mẫu số. Đổi thử để thấy AC4/AC7 thay đổi ra sao.</p>
+      <div class="tbl-wrap"><table id="pols"><thead><tr><th>AC</th><th>Tình huống</th><th>Cách tính</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card" id="targets-card">
+      <h2>3 · Mục tiêu Đạt / Cảnh báo</h2>
+      <p class="hint">Đạt khi bằng hoặc tốt hơn cột Đạt; Cảnh báo khi nằm giữa hai cột; Không đạt khi tệ hơn cột Cảnh báo. Cột "Tuần này" lấy từ số liệu ở mục 4.</p>
+      <div class="tbl-wrap"><table id="targets"><thead><tr><th>AC</th><th>Chỉ số</th><th class="num">Đạt</th><th class="num">Cảnh báo</th><th class="ucol">Đơn vị</th><th class="num">Tuần này</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card" id="week-card">
+      <h2>4 · Số liệu tuần (ví dụ)</h2>
+      <p class="hint">Điền số đếm thô; trang tự tính tỷ lệ. Khi có dữ liệu thật, thay các số này.</p>
+      <div class="grid g2">
+        <div class="tbl-wrap"><table id="wk1"><thead><tr><th>Số đếm</th><th class="num">Giá trị</th><th class="ucol">Đơn vị</th></tr></thead><tbody></tbody></table></div>
+        <div class="tbl-wrap"><table id="wk2"><thead><tr><th>Số đếm</th><th class="num">Giá trị</th><th class="ucol">Đơn vị</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div id="wk-warn" class="warnline"></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div>
+          <h3>Theo nền tảng &amp; phiên bản (AC9)</h3>
+          <div class="tbl-wrap"><table id="plat"><thead><tr><th>Nền tảng · phiên bản</th><th class="num">Đã nhấc máy</th><th class="num">Cuộc gọi tốt</th><th class="ucol">Đơn vị</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div>
+          <h3>Lý do thất bại (AC10)</h3>
+          <div class="tbl-wrap"><table id="reasons"><thead><tr><th>Nhóm lý do</th><th class="num">Số cuộc</th><th class="ucol">Đơn vị</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <h3>Xu hướng AC1 các tuần trước (AC11)</h3>
+        <p class="hint">Tỷ lệ cuộc gọi tốt (%) của các tuần trước, cách nhau bằng dấu phẩy. Tuần cuối trên biểu đồ là tuần này, tự lấy từ mục 4. Bản phát hành ghi dạng <code>tuần:tên</code>, ví dụ <code>8:v2.14</code>.</p>
+        <div class="grid g2">
+          <label>Các tuần trước<br><input type="text" id="trend"></label>
+          <label>Bản phát hành<br><input type="text" id="rel"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sample-card">
+      <h2>5 · Cần bao nhiêu cuộc gọi thì con số đáng tin? (AC12)</h2>
+      <p class="hint">n = 1,96² × p × (1 − p) ÷ e². p là tỷ lệ dự kiến, e là sai số chấp nhận được (độ tin cậy 95%). Dùng n này để biết một nền tảng/phiên bản đã đủ mẫu để kết luận chưa.</p>
+      <div class="grid g2">
+        <div class="tbl-wrap"><table><tbody>
+          <tr><td>Tỷ lệ dự kiến p</td><td class="num"><input type="number" id="ss-p" step="0.5" min="1" max="99"></td><td class="ucol">%</td></tr>
+          <tr><td>Sai số chấp nhận e<div class="why">±3 điểm % đủ để thấy thay đổi "rõ rệt" ở AC11</div></td><td class="num"><input type="number" id="ss-e" step="0.5" min="0.5" max="20"></td><td class="ucol">điểm %</td></tr>
+        </tbody></table></div>
+        <div>
+          <div class="hint" style="margin:0">Cỡ mẫu tối thiểu mỗi nhóm</div>
+          <div class="calc-out" id="ss-n">—</div>
+          <div class="hint" id="ss-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="export-card">
+      <h2>Lưu &amp; chia sẻ</h2>
+      <p class="hint">Sao chép bảng ngưỡng + mục tiêu dạng Markdown để dán vào User Story.</p>
+      <div class="btns">
+        <button class="btn primary" id="copy">Sao chép số đã chốt</button>
+        <button class="btn" id="reset">Khôi phục đề xuất ban đầu</button>
+        <span id="copy-msg" class="hint" style="margin:6px 0 0"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div id="view-dash" hidden>
+    <div class="hero">
+      <section class="card" id="d-ac1">
+        <span class="ac">AC1</span> <b>Tỷ lệ cuộc gọi tốt</b>
+        <p class="hint" style="margin:2px 0 10px">Cuộc gọi đã nhấc máy, kết nối trong <span data-k="T"></span>s, chất lượng đạt, không rớt</p>
+        <div class="big" id="d-ac1-v">—</div>
+        <div style="margin-top:10px" id="d-ac1-st"></div>
+        <div class="kv" id="d-ac1-kv"></div>
+      </section>
+      <section class="card" id="d-ac12">
+        <span class="ac">AC12</span> <b>Con số tuần này có đáng tin không?</b>
+        <div class="kv" id="d-ac12-kv" style="margin-top:12px"></div>
+        <div id="d-ac12-st" style="margin-top:12px"></div>
+        <p class="note" id="d-ac12-note"></p>
+      </section>
+    </div>
+
+    <section class="card" id="d-funnel">
+      <h2>Hành trình một cuộc gọi</h2>
+      <p class="hint">Mỗi bước đếm theo cuộc gọi. Phần trăm bên phải là so với bước liền trước.</p>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <div class="kpis" id="kpis" style="margin-bottom:16px"></div>
+
+    <div class="grid g2">
+      <section class="card" id="d-ac3">
+        <span class="ac">AC3</span> <b>Cuộc gọi kết thúc thế nào trước khi nói chuyện</b>
+        <div class="stack" id="ac3-stack"></div>
+        <div class="legend" id="ac3-legend"></div>
+      </section>
+      <section class="card" id="d-ac10">
+        <span class="ac">AC10</span> <b>Vì sao cuộc gọi không tốt</b>
+        <div class="bars" id="ac10-bars" style="margin-top:8px"></div>
+        <p class="note" id="ac10-note"></p>
+      </section>
+    </div>
+
+    <section class="card" id="d-ac9">
+      <span class="ac">AC9</span> <b>Nền tảng / phiên bản nào đang tệ nhất</b>
+      <p class="hint">Xếp theo tỷ lệ cuộc gọi tốt, thấp nhất lên đầu. Nhóm chưa đủ mẫu (AC12) bị làm mờ và không được kết luận.</p>
+      <div class="tbl-wrap"><table id="ac9"><thead><tr><th>Nền tảng · phiên bản</th><th class="num">Đã nhấc máy</th><th style="width:40%">Tỷ lệ tốt</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card" id="d-ac11">
+      <span class="ac">AC11</span> <b>Xu hướng tỷ lệ cuộc gọi tốt &amp; bản phát hành</b>
+      <p class="hint" id="ac11-hint"></p>
+      <div class="chart" id="trend-chart"><div class="tip" id="tip"></div></div>
+    </section>
+  </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='krypt-call-scorecard-v1';
+
+var DEFS=[
+ {id:'N',ac:'AC2',label:'N · Thời gian tối đa để máy người nhận bắt đầu reo',unit:'s',v:4,step:0.5,why:'Người gọi bắt đầu nghi "có gọi được không" sau khoảng 3–5 giây im lặng. Push trên iOS/Android thường về trong 1–3 giây, nên 4 giây còn dư cho máy đang tắt app.'},
+ {id:'T',ac:'AC4·AC1',label:'T · Từ lúc nhấc máy đến khi hai bên nghe được nhau',unit:'s',v:2,step:0.5,why:'Nhấc máy là người ta nói "alo" ngay. Im lặng quá 2 giây thì họ bắt đầu nói lại hoặc nghĩ cuộc gọi lỗi.'},
+ {id:'X',ac:'AC6',label:'X · Mất tiếng một chiều kéo dài tối đa',unit:'s',v:2,step:0.5,why:'Dưới 2 giây người dùng thường bỏ qua như một tiếng rè. Trên 2 giây họ phải hỏi lại "có nghe không?" — đó là lúc thấy lỗi.'},
+ {id:'Y',ac:'AC7·AC8',label:'Y · Thời gian chờ kết nối lại trước khi tính là rớt',unit:'s',v:10,step:1,why:'Đủ để đổi Wi-Fi ↔ 4G hoặc đi qua vùng sóng yếu. Quá 10 giây, đa số người dùng đã cúp để gọi lại.'},
+ {id:'SS',ac:'AC6',label:'Thời gian để màn hình chia sẻ hiện bên kia',unit:'s',v:3,step:0.5,why:'Người chia sẻ thường nói "bạn thấy chưa?" sau vài giây. 3 giây là lúc câu hỏi đó bắt đầu xuất hiện.'},
+ {id:'MOS',ac:'AC6',label:'Âm thanh · điểm MOS tối thiểu',unit:'/5',v:3.5,step:0.1,why:'Thang 1–5. Từ 3,5 trở lên người nghe hiểu rõ không cần cố; dưới mức này bắt đầu phải nhắc lại.'},
+ {id:'LAT',ac:'AC6',label:'Âm thanh · độ trễ một chiều tối đa',unit:'ms',v:300,step:10,why:'Dưới khoảng 150 ms gần như không nhận ra; trên khoảng 400 ms hai bên nói đè lên nhau. 300 ms là mức chấp nhận được.'},
+ {id:'LOSS',ac:'AC6',label:'Âm thanh · tỷ lệ mất gói tối đa',unit:'%',v:3,step:0.5,why:'Codec thoại hiện đại che được vài % mất gói; trên mức này tiếng bắt đầu bị vỡ.'},
+ {id:'JIT',ac:'AC6',label:'Âm thanh · jitter tối đa',unit:'ms',v:30,step:5,why:'Jitter lớn làm bộ đệm phải giãn, cộng thêm vào độ trễ. 30 ms giữ tổng độ trễ trong ngưỡng trên.'},
+ {id:'VRES',ac:'AC6',label:'Video · độ phân giải tối thiểu (chiều cao)',unit:'p',v:360,step:60,why:'360p đủ nhận ra nét mặt trên điện thoại. Thấp hơn thì hình nhoè rõ.'},
+ {id:'VFPS',ac:'AC6',label:'Video · khung hình/giây tối thiểu',unit:'fps',v:15,step:1,why:'Dưới khoảng 15 fps chuyển động bắt đầu giật, môi không khớp tiếng.'},
+ {id:'VFRZ',ac:'AC6',label:'Video · tổng thời gian hình đứng tối đa',unit:'% thời lượng',v:3,step:0.5,why:'3% của cuộc gọi 10 phút là 18 giây hình đứng — người dùng bắt đầu để ý.'},
+ {id:'SRES',ac:'AC6',label:'Chia sẻ màn hình · độ phân giải tối thiểu',unit:'p',v:720,step:60,why:'Màn hình chia sẻ chủ yếu là chữ; dưới 720p chữ nhỏ không đọc được.'},
+ {id:'SFPS',ac:'AC6',label:'Chia sẻ màn hình · khung hình/giây tối thiểu',unit:'fps',v:5,step:1,why:'Nội dung tĩnh (slide, tài liệu) chỉ cần vài fps; cuộn trang cần ít nhất khoảng 5 fps.'},
+ {id:'SFRZ',ac:'AC6',label:'Chia sẻ màn hình · tổng thời gian đứng tối đa',unit:'% thời lượng',v:3,step:0.5,why:'Cùng lý do với video.'}
+];
+
+var POLS=[
+ {id:'p45',ac:'AC4 · 4.5',label:'Người nhận nhấc máy nhưng từ chối quyền micro',opts:[['fail','Tính là kết nối thất bại, lý do "Môi trường thiết bị"'],['excl','Loại khỏi mẫu số AC4']],v:'fail',cnt:'micDenied'},
+ {id:'p46',ac:'AC4 · 4.6',label:'Một bên cúp máy khi đang chờ kết nối (chưa quá T giây)',opts:[['fail','Tính là kết nối thất bại'],['excl','Loại khỏi mẫu số AC4']],v:'fail',cnt:'hangWait'},
+ {id:'p87',ac:'AC8 · 8.7',label:'Một bên cúp máy khi đang kết nối lại',opts:[['drop','Tính là rớt cuộc'],['nodrop','Không tính là rớt (người dùng chủ động cúp)']],v:'drop',cnt:'hangRe'}
+];
+
+// dir: ge = càng cao càng tốt, le = càng thấp càng tốt
+var TGS=[
+ {id:'ac1',ac:'AC1',label:'Tỷ lệ cuộc gọi tốt',dir:'ge',d:90,c:85,u:'%'},
+ {id:'ac2',ac:'AC2',label:'Đổ chuông thành công trong N giây',dir:'ge',d:97,c:95,u:'%'},
+ {id:'ac3',ac:'AC3',label:'Cuộc gọi không được nhấc máy vì lỗi hệ thống',dir:'le',d:1,c:2,u:'%',note:'Tỷ lệ nhấc máy phụ thuộc hành vi người dùng nên không đặt mục tiêu; chỉ phần lỗi hệ thống là việc của team.'},
+ {id:'ac4',ac:'AC4',label:'Kết nối thành công trong T giây',dir:'ge',d:97,c:95,u:'%'},
+ {id:'ac5',ac:'AC5',label:'Thời gian kết nối p95',dir:'le',d:2,c:3,u:'s'},
+ {id:'ac6',ac:'AC6',label:'Chất lượng âm thanh/video/chia sẻ màn hình đạt',dir:'ge',d:90,c:85,u:'%'},
+ {id:'ac7',ac:'AC7',label:'Tỷ lệ rớt cuộc',dir:'le',d:2,c:3,u:'%'},
+ {id:'ac8',ac:'AC8',label:'Tỷ lệ kết nối lại thành công',dir:'ge',d:80,c:70,u:'%'},
+ {id:'ac8t',ac:'AC8',label:'Thời gian kết nối lại p95',dir:'le',d:5,c:8,u:'s'},
+ {id:'ac10',ac:'AC10',label:'Tỷ lệ lý do "Chưa rõ"',dir:'le',d:10,c:20,u:'%',note:'Nếu quá nhiều lỗi không rõ lý do thì AC10 không dùng để ưu tiên được.'},
+ {id:'ac12',ac:'AC12',label:'Độ phủ dữ liệu (cuộc gọi có đủ số liệu)',dir:'ge',d:85,c:70,u:'%'},
+ {id:'ac11',ac:'AC11',label:'Thay đổi so với tuần trước được coi là "rõ rệt"',dir:'abs',d:2,c:null,u:'điểm %'}
+];
+
+var WK1=[
+ ['started','Cuộc gọi bắt đầu','AC2·AC3',12000],
+ ['rang','Máy người nhận reo trong N giây','AC2',11700],
+ ['answered','Đã nhấc máy','AC3',8400],
+ ['rejected','Bị từ chối','AC3',1300],
+ ['busy','Máy bận','AC3',500],
+ ['missed','Không ai nhấc (hết giờ chờ)','AC3',1200],
+ ['cancelled','Người gọi huỷ khi đang reo','AC3',450],
+ ['sysErr','Lỗi hệ thống trước khi nhấc','AC3',150],
+ ['connected','Kết nối được trong T giây','AC4',8190],
+ ['micDenied','… trong đó chưa kết nối vì từ chối quyền micro','AC4',60],
+ ['hangWait','… trong đó chưa kết nối vì cúp khi đang chờ','AC4',40]
+];
+var WK2=[
+ ['p50','Thời gian kết nối p50','AC5',0.9,'s'],
+ ['p95','Thời gian kết nối p95','AC5',2.4,'s'],
+ ['qPass','Chất lượng đạt (trong số đã kết nối)','AC6',7600],
+ ['interrupted','Bị gián đoạn','AC8',620],
+ ['reconnected','Kết nối lại trong Y giây','AC8',480],
+ ['reP50','Thời gian kết nối lại p50','AC8',2.1,'s'],
+ ['reP95','Thời gian kết nối lại p95','AC8',6.5,'s'],
+ ['dropped','Rớt cuộc','AC7',170],
+ ['hangRe','… trong đó cúp khi đang kết nối lại','AC7',30],
+ ['good','Cuộc gọi tốt','AC1',7300],
+ ['coverage','Độ phủ dữ liệu','AC12',91,'%']
+];
+var PLAT=[['iOS · 2.14',3100,2790],['Android · 2.14',3400,2890],['Android · 2.13',600,450],['Web',900,790],['Desktop',400,380]];
+var REASONS=[['Mạng',310],['Môi trường thiết bị',120],['App/SDK',95],['Server',40],['Chưa rõ',85]];
+var TREND='88.1, 88.6, 89.0, 88.4, 89.2, 89.5, 89.4';
+var REL='8:v2.14';
+
+function defaults(){
+  var s={defs:{},pols:{},tg:{},wk:{},plat:PLAT.map(function(r){return r.slice();}),reasons:REASONS.map(function(r){return r.slice();}),trend:TREND,rel:REL,ssP:90,ssE:3};
+  DEFS.forEach(function(d){s.defs[d.id]=d.v;});
+  POLS.forEach(function(p){s.pols[p.id]=p.v;});
+  TGS.forEach(function(t){s.tg[t.id]={d:t.d,c:t.c};});
+  WK1.concat(WK2).forEach(function(w){s.wk[w[0]]=w[3];});
+  return s;
+}
+var S=defaults();
+try{var raw=localStorage.getItem(KEY); if(raw){var L=JSON.parse(raw); merge(S,L);}}catch(e){}
+function merge(a,b){for(var k in b){if(!Object.prototype.hasOwnProperty.call(a,k))continue; if(a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])&&b[k]&&typeof b[k]==='object')merge(a[k],b[k]); else a[k]=b[k];}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function fmt(v,d){if(v==null||!isFinite(v))return '—';return v.toLocaleString('vi-VN',{minimumFractionDigits:d==null?1:d,maximumFractionDigits:d==null?1:d});}
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==='text')e.textContent=attrs[k];else if(k==='cls')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+function numInput(val,step,onchg){var i=el('input',{type:'number',step:String(step||1)});i.value=val;i.addEventListener('input',function(){onchg(num(i.value));save();recalc();});return i;}
+function uTd(u){return el('td',{cls:'ucol',text:u});}
+
+// ---------- status ----------
+function status(id,v){
+  var t=TGS.filter(function(x){return x.id===id;})[0]; var g=S.tg[id];
+  if(v==null||!isFinite(v))return 'na';
+  if(t.dir==='ge'){return v>=g.d?'ok':(v>=g.c?'warn':'bad');}
+  if(t.dir==='le'){return v<=g.d?'ok':(v<=g.c?'warn':'bad');}
+  return 'na';
+}
+var ST_TXT={ok:'Đạt',warn:'Cảnh báo',bad:'Không đạt',na:'—',small:'Chưa đủ mẫu'};
+function pill(st,txt){return el('span',{cls:'pill '+(st==='small'?'na':st),text:txt||ST_TXT[st]});}
+
+// ---------- compute ----------
+function nNeeded(pPct,ePts){var p=pPct/100,e=ePts/100;if(p<=0||p>=1||e<=0)return NaN;return Math.ceil(1.96*1.96*p*(1-p)/(e*e));}
+function pct(a,b){return b>0?a/b*100:NaN;}
+function compute(){
+  var w=S.wk,m={};
+  var den4=w.answered-(S.pols.p45==='excl'?w.micDenied:0)-(S.pols.p46==='excl'?w.hangWait:0);
+  var dropped=w.dropped-(S.pols.p87==='nodrop'?w.hangRe:0);
+  m.ac1=pct(w.good,w.answered);
+  m.ac2=pct(w.rang,w.started);
+  m.ac3answer=pct(w.answered,w.started);
+  m.ac3=pct(w.sysErr,w.started);
+  m.ac4=pct(w.connected,den4); m.den4=den4;
+  m.ac5=w.p95; m.ac5p50=w.p50;
+  m.ac6=pct(w.qPass,w.connected);
+  m.ac7=pct(dropped,w.connected); m.dropped=dropped;
+  m.ac8=pct(w.reconnected,w.interrupted);
+  m.ac8t=w.reP95;
+  m.interruptRate=pct(w.interrupted,w.connected);
+  m.ac7est=m.interruptRate*(1-m.ac8/100);
+  var rTot=S.reasons.reduce(function(a,r){return a+num(r[1]);},0);
+  var unk=S.reasons.filter(function(r){return r[0]==='Chưa rõ';})[0];
+  m.ac10=pct(unk?num(unk[1]):0,rTot); m.rTot=rTot;
+  m.ac12=w.coverage;
+  m.need=nNeeded(isFinite(m.ac1)?Math.min(99,Math.max(1,m.ac1)):S.ssP,S.ssE);
+  var prev=parseTrend();
+  m.prev=prev.length?prev[prev.length-1]:NaN;
+  m.delta=m.ac1-m.prev;
+  m.ac11=m.delta;
+  m.outSum=w.answered+w.rejected+w.busy+w.missed+w.cancelled+w.sysErr;
+  return m;
+}
+function parseTrend(){return String(S.trend).split(/[,;\s]+/).map(function(x){return parseFloat(x);}).filter(function(x){return isFinite(x);});}
+function parseRel(){var o={};String(S.rel).split(/[,;]+/).forEach(function(p){var a=p.split(':');var i=parseInt(a[0],10);if(isFinite(i)&&a[1])o[i]=a.slice(1).join(':').trim();});return o;}
+function fmtVal(t,v){if(t.u==='s')return fmt(v,1)+' s';if(t.u==='điểm %')return (v>0?'+':'')+fmt(v,1)+' điểm';return fmt(v,1)+'%';}
+
+// ---------- build plan tables ----------
+function buildPlan(){
+  var tb=document.querySelector('#defs tbody');tb.textContent='';
+  DEFS.forEach(function(d){
+    tb.appendChild(el('tr',null,[el('td',null,[el('span',{cls:'ac',text:d.ac})]),el('td',null,[el('div',{text:d.label}),el('div',{cls:'why',text:d.why})]),el('td',{cls:'num'},[numInput(S.defs[d.id],d.step,function(v){S.defs[d.id]=v;})]),uTd(d.unit)]));
+  });
+  tb=document.querySelector('#pols tbody');tb.textContent='';
+  POLS.forEach(function(p){
+    var sel=el('select');p.opts.forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(S.pols[p.id]===o[0])op.selected=true;sel.appendChild(op);});
+    sel.addEventListener('change',function(){S.pols[p.id]=sel.value;save();recalc();});
+    tb.appendChild(el('tr',null,[el('td',null,[el('span',{cls:'ac',text:p.ac})]),el('td',{text:p.label}),el('td',null,[sel])]));
+  });
+  tb=document.querySelector('#targets tbody');tb.textContent='';
+  TGS.forEach(function(t){
+    var dirTxt=t.dir==='ge'?'≥ ':t.dir==='le'?'≤ ':'± ';
+    var dCell=el('td',{cls:'num'},[el('span',{cls:'unit',text:dirTxt}),numInput(S.tg[t.id].d,t.u==='s'?0.5:0.5,function(v){S.tg[t.id].d=v;})]);
+    var cCell=t.c==null?el('td',{cls:'num',text:'—'}):el('td',{cls:'num'},[el('span',{cls:'unit',text:dirTxt}),numInput(S.tg[t.id].c,0.5,function(v){S.tg[t.id].c=v;})]);
+    tb.appendChild(el('tr',null,[el('td',null,[el('span',{cls:'ac',text:t.ac})]),el('td',null,[el('div',{text:t.label}),t.note?el('div',{cls:'why',text:t.note}):null]),dCell,cCell,uTd(t.u),el('td',{cls:'num','data-cur':t.id}),el('td',{'data-st':t.id})]));
+  });
+  [['#wk1',WK1],['#wk2',WK2]].forEach(function(p){
+    var b=document.querySelector(p[0]+' tbody');b.textContent='';
+    p[1].forEach(function(w){
+      b.appendChild(el('tr',null,[el('td',null,[el('span',{cls:'ac',text:w[2]}),' ',w[1]]),el('td',{cls:'num'},[numInput(S.wk[w[0]],w[4]?0.1:1,function(v){S.wk[w[0]]=v;})]),uTd(w[4]||'cuộc')]));
+    });
+  });
+  b=document.querySelector('#plat tbody');b.textContent='';
+  S.plat.forEach(function(r){
+    var name=el('input',{type:'text'});name.value=r[0];name.addEventListener('input',function(){r[0]=name.value;save();recalc();});
+    b.appendChild(el('tr',null,[el('td',null,[name]),el('td',{cls:'num'},[numInput(r[1],1,function(v){r[1]=v;})]),el('td',{cls:'num'},[numInput(r[2],1,function(v){r[2]=v;})]),uTd('cuộc')]));
+  });
+  var b=document.querySelector('#reasons tbody');b.textContent='';
+  S.reasons.forEach(function(r){b.appendChild(el('tr',null,[el('td',{text:r[0]}),el('td',{cls:'num'},[numInput(r[1],1,function(v){r[1]=v;})]),uTd('cuộc')]));});
+  var tr=document.getElementById('trend');tr.value=S.trend;tr.oninput=function(){S.trend=tr.value;save();recalc();};
+  var rl=document.getElementById('rel');rl.value=S.rel;rl.oninput=function(){S.rel=rl.value;save();recalc();};
+  var sp=document.getElementById('ss-p');sp.value=S.ssP;sp.oninput=function(){S.ssP=num(sp.value);save();recalc();};
+  var se=document.getElementById('ss-e');se.value=S.ssE;se.oninput=function(){S.ssE=num(se.value);save();recalc();};
+}
+
+// ---------- recalc ----------
+var M={};
+function recalc(){
+  M=compute();
+  TGS.forEach(function(t){
+    var v=M[t.id];var c=document.querySelector('[data-cur="'+t.id+'"]');var s=document.querySelector('[data-st="'+t.id+'"]');
+    if(!c)return;c.textContent=isFinite(v)?fmtVal(t,v):'—';s.textContent='';
+    if(t.dir==='abs'){var big=Math.abs(v)>=S.tg.ac11.d;s.appendChild(pill(big?(v<0?'bad':'ok'):'na',isFinite(v)?(big?(v<0?'Giảm rõ rệt':'Tăng rõ rệt'):'Không đổi đáng kể'):'—'));}
+    else s.appendChild(pill(status(t.id,v)));
+  });
+  var warn=[];
+  if(Math.round(M.outSum)!==Math.round(S.wk.started))warn.push('6 kết quả ở AC3 cộng lại ('+fmt(M.outSum,0)+') khác số cuộc gọi bắt đầu ('+fmt(S.wk.started,0)+').');
+  if(S.wk.connected>S.wk.answered)warn.push('Số kết nối được lớn hơn số đã nhấc máy.');
+  if(S.wk.good>S.wk.connected)warn.push('Số cuộc gọi tốt lớn hơn số kết nối được.');
+  var pa=S.plat.reduce(function(a,r){return a+num(r[1]);},0);
+  if(Math.round(pa)!==Math.round(S.wk.answered))warn.push('Tổng "đã nhấc máy" theo nền tảng ('+fmt(pa,0)+') khác tổng tuần ('+fmt(S.wk.answered,0)+').');
+  document.getElementById('wk-warn').textContent=warn.join(' ');
+  var n=nNeeded(S.ssP,S.ssE);
+  document.getElementById('ss-n').textContent=isFinite(n)?fmt(n,0)+' cuộc gọi':'—';
+  document.getElementById('ss-note').textContent=isFinite(n)?'Nhóm nào có ít hơn '+fmt(n,0)+' cuộc gọi đã nhấc máy trong kỳ sẽ hiện "Chưa đủ mẫu" ở AC9; gộp kỳ dài hơn (tháng) để đủ mẫu.':'';
+  document.querySelectorAll('[data-k]').forEach(function(e){e.textContent=fmt(S.defs[e.getAttribute('data-k')],1);});
+  renderDash();
+}
+
+// ---------- dashboard ----------
+function renderDash(){
+  var m=M,tg=S.tg;
+  document.getElementById('d-ac1-v').textContent='';
+  document.getElementById('d-ac1-v').appendChild(document.createTextNode(fmt(m.ac1,1)));
+  document.getElementById('d-ac1-v').appendChild(el('small',{text:'%'}));
+  var st=document.getElementById('d-ac1-st');st.textContent='';st.appendChild(pill(status('ac1',m.ac1)));
+  var kv=document.getElementById('d-ac1-kv');kv.textContent='';
+  kv.appendChild(el('span',null,['Mục tiêu ',el('b',{text:'≥ '+fmt(tg.ac1.d,0)+'%'}),' · Cảnh báo dưới ',el('b',{text:fmt(tg.ac1.c,0)+'%'})]));
+  kv.appendChild(el('span',null,['So với tuần trước ',el('b',{text:isFinite(m.delta)?((m.delta>0?'+':'')+fmt(m.delta,1)+' điểm'):'—'})]));
+  kv.appendChild(el('span',null,[el('b',{text:fmt(S.wk.good,0)}),' / ',fmt(S.wk.answered,0),' cuộc gọi đã nhấc máy']));
+
+  var k12=document.getElementById('d-ac12-kv');k12.textContent='';
+  k12.appendChild(el('span',null,['Độ phủ ',el('b',{text:fmt(m.ac12,0)+'%'})]));
+  k12.appendChild(el('span',null,['Cỡ mẫu ',el('b',{text:fmt(S.wk.answered,0)}),' cuộc']));
+  k12.appendChild(el('span',null,['Cần tối thiểu ',el('b',{text:fmt(m.need,0)}),' (±'+fmt(S.ssE,1)+' điểm)']));
+  var s12=document.getElementById('d-ac12-st');s12.textContent='';
+  var covSt=status('ac12',m.ac12);var enough=S.wk.answered>=m.need;
+  var overall=!enough?'small':covSt;
+  s12.appendChild(pill(overall,overall==='ok'?'Đáng tin':overall==='warn'?'Dùng thận trọng':overall==='small'?'Chưa đủ mẫu':'Không đáng tin'));
+  document.getElementById('d-ac12-note').textContent='Độ phủ dưới '+fmt(tg.ac12.c,0)+'% hoặc cỡ mẫu nhỏ hơn mức cần thì không kết luận Đạt/Không đạt từ con số này.';
+
+  // funnel
+  var f=document.getElementById('funnel');f.textContent='';
+  var steps=[['Cuộc gọi bắt đầu',S.wk.started],['Reo trong '+fmt(S.defs.N,0)+'s',S.wk.rang],['Đã nhấc máy',S.wk.answered],['Kết nối trong '+fmt(S.defs.T,0)+'s',S.wk.connected],['Chất lượng đạt',S.wk.qPass],['Cuộc gọi tốt',S.wk.good]];
+  var max=steps[0][1]||1;
+  steps.forEach(function(s,i){
+    var w=Math.max(0,Math.min(100,s[1]/max*100));
+    var rel=i?pct(s[1],steps[i-1][1]):100;
+    f.appendChild(el('div',{cls:'row'},[el('div',{cls:'lab',text:s[0]}),el('div',{cls:'track'},[el('div',{cls:'fill',style:'width:'+w+'%;opacity:'+(1-i*0.1)})]),el('div',{cls:'val'},[fmt(s[1],0)+' ',el('small',{text:i?fmt(rel,1)+'%':''})])]));
+  });
+
+  // KPI tiles
+  var kp=document.getElementById('kpis');kp.textContent='';
+  var tiles=[
+    ['ac2','AC2','Máy người nhận reo kịp trong '+fmt(S.defs.N,1)+' giây',fmt(m.ac2,1)+'%','Mục tiêu ≥ '+fmt(tg.ac2.d,0)+'%'],
+    ['ac3','AC3','Không được nhấc máy vì lỗi hệ thống',fmt(m.ac3,1)+'%','Tỷ lệ nhấc máy '+fmt(m.ac3answer,1)+'% · mục tiêu lỗi ≤ '+fmt(tg.ac3.d,1)+'%'],
+    ['ac4','AC4','Hai bên nghe được nhau trong '+fmt(S.defs.T,1)+' giây sau khi nhấc máy',fmt(m.ac4,1)+'%','Mẫu số '+fmt(m.den4,0)+' · mục tiêu ≥ '+fmt(tg.ac4.d,0)+'%'],
+    ['ac5','AC5','Thời gian kết nối p95',fmt(m.ac5,1)+' s','p50 '+fmt(m.ac5p50,1)+' s · mục tiêu p95 ≤ '+fmt(tg.ac5.d,1)+' s'],
+    ['ac6','AC6','Âm thanh, video, chia sẻ màn hình đạt ngưỡng',fmt(m.ac6,1)+'%','Mục tiêu ≥ '+fmt(tg.ac6.d,0)+'%'],
+    ['ac7','AC7','Cuộc gọi bị rớt (không hồi phục trong '+fmt(S.defs.Y,0)+'s)',fmt(m.ac7,2)+'%','Ước tính từ AC8: '+fmt(m.ac7est,2)+'% · mục tiêu ≤ '+fmt(tg.ac7.d,1)+'%'],
+    ['ac8','AC8','Gián đoạn nhưng kết nối lại được',fmt(m.ac8,1)+'%','Gián đoạn '+fmt(m.interruptRate,1)+'% cuộc · p95 '+fmt(m.ac8t,1)+' s ('+ST_TXT[status('ac8t',m.ac8t)]+')'],
+    ['ac10','AC10','Lỗi chưa rõ lý do',fmt(m.ac10,1)+'%','Mục tiêu ≤ '+fmt(tg.ac10.d,0)+'%']
+  ];
+  tiles.forEach(function(t){var s=status(t[0],m[t[0]]);kp.appendChild(el('div',{cls:'kpi '+s,id:'kpi-'+t[0]},[el('div',{cls:'t'},[el('span',{cls:'ac',text:t[1]}),' ',t[2]]),el('div',{cls:'v',text:t[3]}),el('div',{style:'margin-bottom:6px'},[pill(s)]),el('div',{cls:'m',text:t[4]})]));});
+
+  // AC3 stack
+  var cols=['var(--ok)','var(--bad)','var(--warn)','var(--bar2)','var(--ink3)','#8e44ad'];
+  var outs=[['Nhấc máy',S.wk.answered],['Từ chối',S.wk.rejected],['Máy bận',S.wk.busy],['Không ai nhấc',S.wk.missed],['Người gọi huỷ',S.wk.cancelled],['Lỗi hệ thống',S.wk.sysErr]];
+  var tot=outs.reduce(function(a,o){return a+o[1];},0)||1;
+  var stk=document.getElementById('ac3-stack');stk.textContent='';var lg=document.getElementById('ac3-legend');lg.textContent='';
+  outs.forEach(function(o,i){stk.appendChild(el('div',{style:'width:'+(o[1]/tot*100)+'%;background:'+cols[i],title:o[0]+': '+fmt(o[1]/tot*100,1)+'%'}));lg.appendChild(el('span',null,[el('i',{style:'background:'+cols[i]}),o[0]+' '+fmt(o[1]/tot*100,1)+'%']));});
+
+  // AC10 bars
+  var rb=document.getElementById('ac10-bars');rb.textContent='';
+  var rs=S.reasons.slice().sort(function(a,b){return num(b[1])-num(a[1]);});var rmax=num(rs[0]&&rs[0][1])||1;
+  rs.forEach(function(r){rb.appendChild(el('div',{cls:'row'},[el('div',{cls:'lab',text:r[0]}),el('div',{cls:'track'},[el('div',{cls:'fill',style:'width:'+(num(r[1])/rmax*100)+'%;'+(r[0]==='Chưa rõ'?'background:var(--ink3)':'')})]),el('div',{cls:'val',style:'text-align:right',text:fmt(pct(num(r[1]),m.rTot),0)+'%'})]));});
+  document.getElementById('ac10-note').textContent='Tổng '+fmt(m.rTot,0)+' cuộc gọi không tốt có ghi lý do. "Chưa rõ" chiếm '+fmt(m.ac10,1)+'% ('+ST_TXT[status('ac10',m.ac10)]+').';
+
+  // AC9 table
+  var tb=document.querySelector('#ac9 tbody');tb.textContent='';
+  var rows=S.plat.map(function(r){return {n:r[0],a:num(r[1]),g:num(r[2]),r:pct(num(r[2]),num(r[1]))};});
+  rows.sort(function(a,b){var sa=a.a>=m.need,sb=b.a>=m.need;if(sa!==sb)return sa?-1:1;return a.r-b.r;});
+  rows.forEach(function(r){
+    var small=r.a<m.need;var s=small?'small':status('ac1',r.r);
+    var bar=el('div',{cls:'track',style:'height:16px'},[el('div',{cls:'fill',style:'width:'+Math.max(0,Math.min(100,r.r))+'%;background:'+(s==='bad'?'var(--bad)':s==='warn'?'var(--warn)':s==='ok'?'var(--ok)':'var(--ink3)')})]);
+    tb.appendChild(el('tr',{style:small?'opacity:.55':''},[el('td',{text:r.n}),el('td',{cls:'num',text:fmt(r.a,0)}),el('td',null,[el('div',{style:'display:flex;gap:8px;align-items:center'},[el('div',{style:'flex:1'},[bar]),el('span',{style:'min-width:46px;text-align:right',text:fmt(r.r,1)+'%'})])]),el('td',null,[pill(s)])]));
+  });
+
+  drawTrend();
+}
+
+function drawTrend(){
+  var box=document.getElementById('trend-chart');var tip=document.getElementById('tip');
+  Array.prototype.slice.call(box.querySelectorAll('svg')).forEach(function(s){s.remove();});
+  var vals=parseTrend();vals.push(M.ac1);
+  var rel=parseRel();
+  var W=Math.max(280,box.clientWidth),H=240,pl=40,pr=12,pt=14,pb=28;
+  var dval=S.tg.ac1.d,cval=S.tg.ac1.c;
+  var lo=Math.min.apply(null,vals.concat([cval]))-2,hi=Math.max.apply(null,vals.concat([dval]))+1.5;
+  lo=Math.floor(lo);hi=Math.ceil(hi);
+  var x=function(i){return pl+(vals.length<2?0:i*(W-pl-pr)/(vals.length-1));};
+  var y=function(v){return pt+(hi-v)/(hi-lo||1)*(H-pt-pb);};
+  var NS='http://www.w3.org/2000/svg';
+  function s(tag,a){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  var svg=s('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Xu hướng tỷ lệ cuộc gọi tốt theo tuần'});
+  svg.appendChild(s('rect',{x:pl,y:y(dval),width:W-pl-pr,height:Math.max(0,y(lo)-y(dval)) ,fill:'transparent'}));
+  svg.appendChild(s('rect',{x:pl,y:y(dval),width:W-pl-pr,height:Math.max(0,y(cval)-y(dval)),fill:'var(--warn-soft)'}));
+  svg.appendChild(s('rect',{x:pl,y:y(cval),width:W-pl-pr,height:Math.max(0,y(lo)-y(cval)),fill:'var(--bad-soft)'}));
+  var step=(hi-lo)>12?4:(hi-lo)>6?2:1;
+  for(var g=lo;g<=hi;g+=step){svg.appendChild(s('line',{x1:pl,x2:W-pr,y1:y(g),y2:y(g),stroke:'var(--line)'}));var t=s('text',{x:pl-6,y:y(g)+4,'text-anchor':'end'});t.textContent=g+'%';svg.appendChild(t);}
+  [[dval,'Đạt','var(--ok)'],[cval,'Cảnh báo','var(--warn)']].forEach(function(l){svg.appendChild(s('line',{x1:pl,x2:W-pr,y1:y(l[0]),y2:y(l[0]),stroke:l[2],'stroke-dasharray':'4 4'}));});
+  Object.keys(rel).forEach(function(k){var i=parseInt(k,10)-1;if(i<0||i>=vals.length)return;svg.appendChild(s('line',{x1:x(i),x2:x(i),y1:pt,y2:H-pb,stroke:'var(--accent)','stroke-dasharray':'2 3'}));var t=s('text',{x:Math.min(x(i)+4,W-pr-40),y:pt+10});t.textContent=rel[k];t.setAttribute('style','fill:var(--accent);font-weight:600');svg.appendChild(t);});
+  var d=vals.map(function(v,i){return (i?'L':'M')+x(i)+' '+y(v);}).join(' ');
+  svg.appendChild(s('path',{d:d,fill:'none',stroke:'var(--bar)','stroke-width':2.5,'stroke-linejoin':'round'}));
+  vals.forEach(function(v,i){
+    var t=s('text',{x:x(i),y:H-8,'text-anchor':'middle'});t.textContent='T'+(i+1);svg.appendChild(t);
+    var last=i===vals.length-1;
+    var c=s('circle',{cx:x(i),cy:y(v),r:last?5.5:4,fill:last?'var(--bar)':'var(--panel)',stroke:'var(--bar)','stroke-width':2});svg.appendChild(c);
+    var hit=s('circle',{cx:x(i),cy:y(v),r:14,fill:'transparent'});
+    hit.addEventListener('mouseenter',function(){var dd=i?v-vals[i-1]:NaN;tip.textContent='Tuần '+(i+1)+(last?' (tuần này)':'')+': '+fmt(v,1)+'%'+(isFinite(dd)?' · '+(dd>0?'+':'')+fmt(dd,1)+' điểm':'')+(rel[i+1]?' · phát hành '+rel[i+1]:'');tip.style.opacity=1;var tx=Math.min(Math.max(0,x(i)-tip.offsetWidth/2),W-tip.offsetWidth);tip.style.left=tx+'px';tip.style.top=Math.max(0,y(v)-38)+'px';});
+    hit.addEventListener('mouseleave',function(){tip.style.opacity=0;});
+    hit.addEventListener('touchstart',function(ev){hit.dispatchEvent(new Event('mouseenter'));},{passive:true});
+    svg.appendChild(hit);
+  });
+  box.appendChild(svg);
+  var dl=M.delta,big=Math.abs(dl)>=S.tg.ac11.d;
+  var lastRel=rel[vals.length];
+  document.getElementById('ac11-hint').textContent='Tuần này '+fmt(M.ac1,1)+'%, '+(isFinite(dl)?((dl>0?'tăng ':'giảm ')+fmt(Math.abs(dl),1)+' điểm so với tuần trước — '+(big?'thay đổi rõ rệt (ngưỡng '+fmt(S.tg.ac11.d,1)+' điểm)':'chưa đến mức rõ rệt')):'chưa có tuần trước để so')+(lastRel&&big?'. Tuần này có bản phát hành '+lastRel+': nên mở AC9 để xem phiên bản mới có phải nguyên nhân.':'.')+' Dải vàng: Cảnh báo · dải đỏ: Không đạt.';
+}
+
+// ---------- copy / reset / tabs ----------
+document.getElementById('copy').addEventListener('click',function(){
+  var L=['| AC | Ngưỡng | Giá trị |','|---|---|---|'];
+  DEFS.forEach(function(d){L.push('| '+d.ac+' | '+d.label+' | '+S.defs[d.id]+' '+d.unit+' |');});
+  L.push('','| AC | Trường hợp biên | Cách tính |','|---|---|---|');
+  POLS.forEach(function(p){var o=p.opts.filter(function(x){return x[0]===S.pols[p.id];})[0];L.push('| '+p.ac+' | '+p.label+' | '+(o?o[1]:'')+' |');});
+  L.push('','| AC | Chỉ số | Đạt | Cảnh báo |','|---|---|---|---|');
+  TGS.forEach(function(t){var dr=t.dir==='ge'?'≥ ':t.dir==='le'?'≤ ':'± ';L.push('| '+t.ac+' | '+t.label+' | '+dr+S.tg[t.id].d+' '+t.u+' | '+(t.c==null?'—':dr+S.tg[t.id].c+' '+t.u)+' |');});
+  L.push('','Cỡ mẫu tối thiểu mỗi nhóm: '+nNeeded(S.ssP,S.ssE)+' cuộc gọi (p = '+S.ssP+'%, e = ±'+S.ssE+' điểm, độ tin cậy 95%)');
+  var txt=L.join('\n');var msg=document.getElementById('copy-msg');
+  var done=function(){msg.textContent='Đã sao chép.';},fail=function(){msg.textContent='Trình duyệt chặn sao chép.';};
+  try{navigator.clipboard.writeText(txt).then(done,fail);}catch(e){fail();}
+});
+document.getElementById('reset').addEventListener('click',function(){S=defaults();save();buildPlan();recalc();});
+document.querySelectorAll('.subtabs .tabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.subtabs .tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+  document.getElementById('view-plan').hidden=b.dataset.tab!=='plan';document.getElementById('view-dash').hidden=b.dataset.tab!=='dash';
+  try{localStorage.setItem(KEY+'-tab',b.dataset.tab);}catch(e){}
+  if(b.dataset.tab==='dash')drawTrend();
+});});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(!document.getElementById('view-dash').hidden)drawTrend();},120);});
+
+document.querySelectorAll('#toptabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('#toptabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+  document.getElementById('view-story').hidden=b.dataset.top!=='story';document.getElementById('view-calc').hidden=b.dataset.top!=='calc';
+  try{localStorage.setItem(KEY+'-top',b.dataset.top);}catch(e){}
+  if(b.dataset.top==='calc'&&!document.getElementById('view-dash').hidden)drawTrend();
+});});
+document.getElementById('open-all').addEventListener('click',function(){document.querySelectorAll('.acbox').forEach(function(d){d.open=true;});});
+document.getElementById('close-all').addEventListener('click',function(){document.querySelectorAll('.acbox').forEach(function(d){d.open=false;});});
+buildPlan();recalc();
+try{if(localStorage.getItem(KEY+'-top')==='calc')document.getElementById('tab-calc').click();}catch(e){}
+try{if(localStorage.getItem(KEY+'-tab')==='dash')document.getElementById('tab-dash').click();}catch(e){}
+})();
+</script>
+</body>
+</html>
