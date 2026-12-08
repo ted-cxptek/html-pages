@@ -185,6 +185,14 @@ tr.clickable:hover td{background:var(--panel2)}
 .ov{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .ov section.card{margin-bottom:0}
 .ov .big{font-size:42px}
+.dnrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.dnwrap{position:relative;width:150px;height:150px;flex:0 0 auto}
+.dnwrap svg{display:block;width:150px;height:150px}
+.dnwrap .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px!important;letter-spacing:-.02em}
+.dnwrap .big small{font-size:14px;margin-left:1px;align-self:center}
+.dnlg{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink2);min-width:0;flex:1 1 120px}
+.dnlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dnlg b{color:var(--ink);font-variant-numeric:tabular-nums}
 .ov .stab-head{flex-direction:column;align-items:flex-start}
 .qgrp .kpis{margin-bottom:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .qgrp .tgrid{margin-bottom:0}
@@ -195,6 +203,9 @@ tr.clickable:hover td{background:var(--panel2)}
 .kpi .dl.up{color:var(--ok)}.kpi .dl.down{color:var(--bad)}.kpi .dl.same{color:var(--ink3)}
 .tup{color:var(--ok)!important}.tdown{color:var(--bad)!important}
 .qgrp .kpi{cursor:pointer}
+.kpi .spk{margin:6px 0 2px}
+.kpi .spk svg{display:block;width:100%;height:36px;overflow:visible}
+.kpi .spk .sx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);margin-top:1px}
 .qgrp .kpi.chsel{outline:2px solid var(--accent);outline-offset:-1px}
 .chseg{flex-wrap:wrap}
 .qgrp .tchart{margin-top:4px}
@@ -387,14 +398,14 @@ td .sdot{margin:0}
       <section class="card" id="d-ac1">
         <span class="ac">AC1</span> <b>Tỷ lệ cuộc gọi tốt</b>
         <p class="hint" style="margin:2px 0 10px">Cuộc gọi đã nhấc máy, kết nối trong <span data-k="T"></span>s, chất lượng đạt, không rớt</p>
-        <div class="big" id="d-ac1-v">—</div>
+        <div class="dnrow"><div class="dnwrap" id="d-ac1-dn"><div class="big" id="d-ac1-v">—</div></div><div class="dnlg" id="d-ac1-lg"></div></div>
         <div style="margin-top:10px" id="d-ac1-st"></div>
         <div class="kv" id="d-ac1-kv"></div>
       </section>
       <section class="card" id="ov-vol">
         <span class="ac">AC2</span> <b>Tổng số cuộc gọi</b>
         <p class="hint" style="margin:2px 0 10px">Số tham khảo, không có mục tiêu</p>
-        <div class="big" id="ov-vol-v">—</div>
+        <div class="dnrow"><div class="dnwrap" id="ov-vol-dn"><div class="big" id="ov-vol-v">—</div></div><div class="dnlg" id="ov-vol-lg"></div></div>
         <div class="kv" id="ov-vol-kv"></div>
       </section>
       <section class="card" id="d-ac12">
@@ -758,11 +769,14 @@ function renderDash(){
   document.getElementById('ov-vol-v').textContent=fmt(V.wk.started,0);
   var ovk=document.getElementById('ov-vol-kv');ovk.textContent='';
   if(isFinite(dStart))ovk.appendChild(el('span',null,[el('b',{cls:dStart>=0?'tup':'tdown',text:(dStart>0?'▲ ':'▼ ')+fmt(Math.abs(dStart),1)+'%'}),' so với '+PERIOD_TXT[F.period]+' ('+fmt(V.wk.startedPrev,0)+' → '+fmt(V.wk.started,0)+')']));
-  ovk.appendChild(el('span',null,['Kết nối thành công ',el('b',{text:fmt(V.wk.connected,0)})]));
   ovk.appendChild(el('span',null,['Thời lượng p50 ',el('b',{text:fmt(V.wk.durP50,1)+' phút'}),' · ',el('b',{text:fmt(V.wk.minutes,0)}),' phút gọi']));
 
+  donut('d-ac1',[{v:num(V.wk.good),c:'var(--ok)',t:'Cuộc gọi tốt'},{v:Math.max(0,num(V.wk.answered)-num(V.wk.good)),c:'var(--bad)',t:'Không tốt: kết nối chậm, chất lượng kém hoặc bị rớt'}]);
+  var cv=TR&&TR.pts.length?TR.pts[TR.pts.length-1]:null;
+  if(cv)donut('ov-vol',[{v:cv.ok,c:'var(--ok)',t:'Kết nối thành công'},{v:cv.user,c:'var(--bar2)',t:'Người dùng không nghe máy'},{v:cv.fail,c:'var(--bad)',t:'Lỗi hệ thống'}]);
+
   // KPI tiles by question (R1–R4)
-  var net=function(id,v,th,u,dp,lab){var s=v<=th?'ok':'bad';return {id:id,st:s,ac:'AC6',t:lab,v:fmt(v,dp)+' '+u,m:'Ngưỡng cho mỗi cuộc gọi ≤ '+fmt(th,dp)+' '+u};};
+  var net=function(id,v,th,u,dp,lab){var s=v<=th?'ok':'bad';return {id:id,th:th,st:s,ac:'AC6',t:lab,v:fmt(v,dp)+' '+u,m:'Ngưỡng cho mỗi cuộc gọi ≤ '+fmt(th,dp)+' '+u};};
   var T=function(id,ac,lab,v,mm){return {id:id,st:status(id,m[id]),ac:ac,t:lab,v:v,m:mm};};
   var groups={
    r1:[T('ac2','AC2','Gọi tới được người nhận (máy reo trong '+fmt(S.defs.N,1)+' giây)',fmt(m.ac2,1)+'%','Mục tiêu ≥ '+fmt(tg.ac2.d,0)+'%'),
@@ -779,7 +793,7 @@ function renderDash(){
        T('ac8t','AC8','Thời gian kết nối lại, p95',fmt(m.ac8t,1)+' s','Mục tiêu ≤ '+fmt(tg.ac8t.d,1)+' s')],
    r4:[T('ac6mute','AC6','Cuộc gọi có mute leak: đang mute vẫn gửi âm thanh ra',fmt(m.ac6mute,0)+' cuộc','Phải bằng 0 · một cuộc rò là Không đạt')]
   };
-  Object.keys(groups).forEach(function(g){var kp=document.getElementById('k-'+g);kp.textContent='';groups[g].forEach(function(x){kp.appendChild(el('div',{cls:'kpi '+x.st,id:'kpi-'+x.id},[el('div',{cls:'t'},[el('span',{cls:'ac',text:x.ac}),' ',x.t]),el('div',{cls:'v',text:x.v}),el('div',{style:'margin-bottom:6px'},[pill(x.st)]),deltaEl(x.id),el('div',{cls:'m',text:x.m})]));});});
+  Object.keys(groups).forEach(function(g){var kp=document.getElementById('k-'+g);kp.textContent='';groups[g].forEach(function(x){kp.appendChild(el('div',{cls:'kpi '+x.st,id:'kpi-'+x.id},[el('div',{cls:'t'},[el('span',{cls:'ac',text:x.ac}),' ',x.t]),el('div',{cls:'v',text:x.v}),el('div',{style:'margin-bottom:6px'},[pill(x.st)]),deltaEl(x.id),sparkEl(x.id,x.th),el('div',{cls:'m',text:x.m})]));});});
 
   // AC3 stack
   var cols=['var(--ok)','var(--bad)','var(--warn)','var(--bar2)','var(--ink3)','#8e44ad'];
@@ -1165,6 +1179,37 @@ function deltaEl(id){
   if(Math.abs(x)<Math.pow(10,-dp)/2)return el('div',{cls:'dl same',text:'= không đổi so với '+PERIOD_TXT[F.period]});
   var good=d[2]?x>0:x<0;
   return el('div',{cls:'dl '+(good?'up':'down'),text:(x>0?'▲ ':'▼ ')+fmt(Math.abs(x),dp)+u+' so với '+PERIOD_TXT[F.period]});
+}
+// mini chart các kỳ trong ô số: vạch mục tiêu mờ, điểm tô màu theo trạng thái
+function sparkEl(id,th){
+  var d=DELTA[id];if(!TR||!d||TR.pts.length<2)return null;
+  var vals=TR.pts.map(function(p){return p[d[0]];});if(!vals.every(isFinite))return null;
+  var tgt=isFinite(th)?th:(S.tg[id]?S.tg[id].d:NaN);
+  var stOf=function(v){return isFinite(th)?(v<=th?'ok':'bad'):status(id,v);};
+  var all=vals.concat(isFinite(tgt)?[tgt]:[]),lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.15||Math.abs(hi)*0.05||1;
+  lo-=pad;hi+=pad;
+  var W=160,H=34,n=vals.length,X=function(i){return 2+i*(W-4)/(n-1);},Y=function(v){return 3+(H-6)*(1-(v-lo)/(hi-lo));};
+  var svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none',role:'img'});
+  var cv={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'};
+  if(isFinite(tgt))svg.appendChild(svgEl('line',{x1:0,x2:W,y1:Y(tgt),y2:Y(tgt),stroke:'var(--ok)','stroke-width':1,'stroke-dasharray':'3 3',opacity:.6,'vector-effect':'non-scaling-stroke'}));
+  svg.appendChild(svgEl('polyline',{points:vals.map(function(v,i){return X(i)+','+Y(v);}).join(' '),fill:'none',stroke:'var(--ink3)','stroke-width':1.5,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
+  vals.forEach(function(v,i){var st=stOf(v),last=i===n-1;if(st==='ok'&&!last)return;
+    svg.appendChild(svgEl('line',{x1:X(i),x2:X(i),y1:Y(v),y2:Y(v),stroke:cv[st]||'var(--ink3)','stroke-width':last?8:6,'stroke-linecap':'round','vector-effect':'non-scaling-stroke'}));});
+  var t=svgEl('title',{});t.textContent=TR.labels.map(function(l,i){return l+': '+fmt(vals[i],Math.abs(hi)<10?2:1);}).join(' · ');svg.appendChild(t);
+  return el('div',{cls:'spk'},[svg,el('div',{cls:'sx'},[el('span',{text:TR.labels[0]}),el('span',{text:n+' '+STAB_UNIT[F.period]}),el('span',{text:TR.labels[n-1]})])]);
+}
+// donut: các phần cộng lại bằng 100%, con số chính nằm giữa vòng
+function donut(id,parts){
+  var box=document.getElementById(id+'-dn'),lg=document.getElementById(id+'-lg');if(!box||!lg)return;
+  var old=box.querySelector('svg');if(old)old.remove();lg.textContent='';
+  var tot=parts.reduce(function(a,p){return a+num(p.v);},0)||1,r=64,C=2*Math.PI*r,off=0;
+  var svg=svgEl('svg',{viewBox:'0 0 150 150',role:'img'});
+  svg.appendChild(svgEl('circle',{cx:75,cy:75,r:r,fill:'none',stroke:'var(--panel2)','stroke-width':14}));
+  parts.forEach(function(p){var L=C*num(p.v)/tot;if(L<=0)return;
+    var c=svgEl('circle',{cx:75,cy:75,r:r,fill:'none',stroke:p.c,'stroke-width':14,'stroke-dasharray':L+' '+(C-L),'stroke-dashoffset':-off,transform:'rotate(-90 75 75)'});
+    var t=svgEl('title',{});t.textContent=p.t+': '+fmt(p.v,0)+' cuộc · '+fmt(pct(p.v,tot),1)+'%';c.appendChild(t);svg.appendChild(c);off+=L;});
+  box.insertBefore(svg,box.firstChild);
+  parts.forEach(function(p){lg.appendChild(el('div',null,[el('i',{style:'background:'+p.c}),p.t+' ',el('b',{text:fmt(p.v,0)}),' · '+fmt(pct(p.v,tot),1)+'%']));});
 }
 function svgEl(tag,a){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in a)e.setAttribute(k,a[k]);return e;}
 function svgT(x,y,txt,a){var t=svgEl('text',Object.assign({x:x,y:y},a||{}));t.textContent=txt;return t;}
