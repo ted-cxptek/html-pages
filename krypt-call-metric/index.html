@@ -197,6 +197,11 @@ tr.clickable:hover td{background:var(--panel2)}
 .qgrp .kpi{cursor:pointer}
 .qgrp .kpi.chsel{outline:2px solid var(--accent);outline-offset:-1px}
 .chseg{flex-wrap:wrap}
+.stab-ctl{display:flex;justify-content:flex-end;margin:-4px 0 4px}
+.slgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.slg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12px;padding:3px 8px;border-radius:999px;cursor:pointer}
+.slg.off{opacity:.45}.slg.off .sw{background:var(--ink3)!important}
+.slg .sw{display:inline-block;width:16px;height:3px;border-radius:2px}
 .qgrp .tchart{margin-top:4px}
 .rtag{font-size:11px;font-weight:700;color:var(--panel);background:var(--ink2);border-radius:5px;padding:1px 7px}
 .scell{display:inline-block;min-width:26px;padding:2px 7px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;text-align:center}
@@ -369,9 +374,19 @@ td .sdot{margin:0}
       <span class="ac">AC11</span> <b>Krypt Call có ổn định không?</b>
       <div class="stab-head" id="stab-verdict"></div>
       <p class="hint" id="stab-rule" style="margin:4px 0 10px"></p>
+      <div class="stab-ctl"><div class="seg" id="stab-view" role="group" aria-label="Kiểu hiển thị"><button data-v="chart">Biểu đồ</button><button data-v="table">Bảng</button></div></div>
+      <div id="stab-chartwrap">
+        <div class="seg" id="stab-msel" style="flex-wrap:wrap" role="group" aria-label="Chọn chỉ số"></div>
+        <div class="ts" id="stab-ch-s"></div>
+        <div class="tbox" id="stab-ch-box"></div>
+        <div class="slgs" id="stab-ch-lg"></div>
+        <p class="hint" style="margin:6px 0 8px">Mỗi đường là một platform, đường đậm là Tổng. Bấm tên platform để ẩn / hiện đường. Rê chuột vào điểm để xem giá trị. Muốn xem kỳ nào trượt chỉ số nào thì chuyển sang Bảng.</p>
+      </div>
+      <div id="stab-tablewrap">
       <div class="tbl-wrap"><table id="stab-plat"></table></div>
       <div class="legend" style="margin:8px 0 6px"><span><span class="scell ok">✓</span> Đạt</span><span><span class="scell warn">R3 Rớt</span> Cảnh báo, ghi chỉ số bị trượt</span><span><span class="scell bad">R2 MOS</span> Không đạt</span><span><span class="scell small">–</span> Chưa đủ cuộc gọi</span><span style="color:var(--accent)">▲ bản phát hành</span></div>
       <p class="hint" style="margin:0 0 8px">Bấm một dòng để lọc cả dashboard theo platform đó. Rê chuột vào ô để xem giá trị.</p>
+      </div>
       <details class="more" id="stab-more">
         <summary>Chi tiết R1–R4 theo kỳ · <span id="stab-sel"></span></summary>
         <div class="kpis" id="stab-nums" hidden></div>
@@ -729,7 +744,7 @@ function recalc(){
 // ---------- dashboard ----------
 function renderDash(){
   V=makeView(true);M=compute();
-  renderStability();renderTrends();
+  renderStability();renderTrends();applyStabView();
   var m=M,tg=S.tg;
   var perTxt='Số của: '+periodLabel()+' · '+(F.plat==='all'?'Tất cả platform':F.plat);
   document.querySelectorAll('[data-per]').forEach(function(e){e.textContent=perTxt;});
@@ -1166,6 +1181,60 @@ function deltaEl(id){
   var good=d[2]?x>0:x<0;
   return el('div',{cls:'dl '+(good?'up':'down'),text:(x>0?'▲ ':'▼ ')+fmt(Math.abs(x),dp)+u+' so với '+PERIOD_TXT[F.period]});
 }
+// ---------- stability timeline as a line chart (AC11) ----------
+var SVIEW='chart',SMET='ac2',SHIDE={};
+try{SVIEW=localStorage.getItem(KEY+'-sview')||'chart';SMET=localStorage.getItem(KEY+'-smet')||'ac2';}catch(e){}
+var SCOL={all:'var(--ink)',iOS:'#3b7ddd',Android:'#e07b39',Web:'#8e5bd6',Desktop:'#1aa39a'};
+function setStabView(v){SVIEW=v;try{localStorage.setItem(KEY+'-sview',v);}catch(e){}applyStabView();}
+function applyStabView(){
+  document.getElementById('stab-chartwrap').hidden=SVIEW!=='chart';
+  document.getElementById('stab-tablewrap').hidden=SVIEW==='chart';
+  document.querySelectorAll('#stab-view button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===SVIEW?'true':'false');});
+  if(SVIEW==='chart')renderStabChart();
+}
+function renderStabChart(){
+  var rows=window.STAB_ROWS;if(!rows||!rows.length)return;
+  var box=document.getElementById('stab-ch-box');if(!box)return;
+  var m=STAB_M.filter(function(x){return x[0]===SMET;})[0]||STAB_M[0],id=m[0],t=S.tg[id],ge=tgDef(id).dir==='ge';
+  document.querySelectorAll('#stab-msel button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===id?'true':'false');});
+  document.getElementById('stab-ch-s').textContent=m[1]+' · '+stabLabel(m)+' — mục tiêu '+stabTgt(id)+(t.d===t.c?' · không có mức Cảnh báo':' · Cảnh báo '+(ge?'dưới ':'trên ')+stabFmt(id,t.d)+', Không đạt '+(ge?'dưới ':'trên ')+stabFmt(id,t.c))+'. Điểm vàng/đỏ là kỳ chỉ số này Cảnh báo/Không đạt.';
+  var labels=rows[0].ps.map(function(p){return p.lab;}),all=[t.d,t.c];
+  rows.forEach(function(r){if(SHIDE[r.key])return;r.ps.forEach(function(p){var v=p.v[id];if(isFinite(v))all.push(v);});});
+  var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.12||1;
+  lo=id==='ac6mute'||id==='ac7'||id==='ac2t'?0:lo-pad;hi=hi+pad;if(ge&&id!=='ac6mos')hi=Math.min(hi,100);
+  var f=chartFrame(box,labels,lo,hi,function(v){return id==='ac6mute'?fmt(v,0):fmt(v,hi-lo<3?1:0);});
+  var n=labels.length,last=n-1;
+  f.svg.appendChild(svgEl('rect',{x:f.x(last)-10,y:f.pt,width:20,height:f.H-f.pt-f.pb,fill:'var(--accent-soft)',opacity:0.6}));
+  var rel=F.period==='week'?parseRel():{};
+  Object.keys(rel).forEach(function(k){var i=k-1;if(i<0||i>last)return;f.svg.appendChild(svgEl('line',{x1:f.x(i),x2:f.x(i),y1:f.pt,y2:f.H-f.pb,stroke:'var(--accent)','stroke-dasharray':'2 3'}));var endA=f.x(i)>f.W-f.pr-60;f.svg.appendChild(svgT(f.x(i)+(endA?-14:3),f.pt+10,'▲ '+rel[k],{'text-anchor':endA?'end':'start',style:'fill:var(--accent);font-weight:600'}));});
+  var refs=[{v:t.d,c:'var(--ok)',t:'Đạt'}];if(t.d!==t.c)refs.push({v:t.c,c:'var(--bad)',t:'Không đạt'});
+  refs.forEach(function(r){f.svg.appendChild(svgEl('line',{x1:f.pl,x2:f.W-f.pr,y1:f.y(r.v),y2:f.y(r.v),stroke:r.c,'stroke-dasharray':'5 4','stroke-width':1.5}));f.svg.appendChild(svgT(f.pl+4,f.y(r.v)+(r.t==='Đạt'===ge?-4:12),r.t,{'text-anchor':'start',style:'fill:'+r.c+';font-weight:600'}));});
+  var focus=F.plat&&F.plat!=='all'?F.plat:null;
+  rows.slice().reverse().forEach(function(r){
+    if(SHIDE[r.key])return;
+    var c=SCOL[r.key]||'var(--ink2)',dim=focus&&r.key!==focus&&r.key!=='all',w=r.key==='all'?3:(r.key===focus?2.8:1.8);
+    var g=svgEl('g',{opacity:dim?0.35:1});
+    var d=r.ps.map(function(p,i){return (i?'L':'M')+f.x(i).toFixed(1)+' '+f.y(p.v[id]).toFixed(1);}).join(' ');
+    g.appendChild(svgEl('path',{d:d,fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round'}));
+    r.ps.forEach(function(p,i){var s=p.small?'small':p.st[id],col=s==='bad'?'var(--bad)':s==='warn'?'var(--warn)':s==='small'?'var(--ink3)':c;
+      var cc=svgEl('circle',{cx:f.x(i),cy:f.y(p.v[id]),r:s==='bad'||s==='warn'?5:i===last?4.5:3,fill:s==='ok'&&i!==last||s==='small'?'var(--panel)':col,stroke:col,'stroke-width':1.8});
+      var tt=svgEl('title',{});tt.textContent=r.label+' · '+p.full+': '+stabFmt(id,p.v[id])+' ('+STAB_ST[s]+', '+fmt(p.n,0)+' cuộc gọi)';cc.appendChild(tt);g.appendChild(cc);});
+    f.svg.appendChild(g);
+  });
+  box.appendChild(f.svg);
+  var lg=document.getElementById('stab-ch-lg');lg.textContent='';
+  rows.forEach(function(r){
+    var b=el('button',{cls:'slg'+(SHIDE[r.key]?' off':''),'aria-pressed':SHIDE[r.key]?'false':'true',title:'Bật / tắt đường '+r.label},[el('span',{cls:'sw',style:'background:'+(SCOL[r.key]||'var(--ink2)')+(r.key==='all'?';height:4px':'')}),r.label+' ',pill(r.res.vd,VD_TXT[r.res.vd])]);
+    b.addEventListener('click',function(){SHIDE[r.key]=!SHIDE[r.key];renderStabChart();});
+    lg.appendChild(b);
+  });
+}
+(function(){
+  var ms=document.getElementById('stab-msel');
+  STAB_M.forEach(function(m){ms.appendChild(el('button',{'data-m':m[0],text:SHORT[m[0]].replace(/^R\d /,'')}));});
+  ms.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;SMET=b.dataset.m;try{localStorage.setItem(KEY+'-smet',SMET);}catch(x){}renderStabChart();});
+  document.getElementById('stab-view').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setStabView(b.dataset.v);});
+})();
 function svgEl(tag,a){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var k in a)e.setAttribute(k,a[k]);return e;}
 function svgT(x,y,txt,a){var t=svgEl('text',Object.assign({x:x,y:y},a||{}));t.textContent=txt;return t;}
 function niceStep(r){var s=Math.pow(10,Math.floor(Math.log10(r/4||1)));var m=r/4/s;return s*(m>5?10:m>2?5:m>1?2:1);}
@@ -1420,7 +1489,7 @@ document.querySelectorAll('.subtabs .tabs button').forEach(function(b){b.addEven
   try{localStorage.setItem(KEY+'-tab',b.dataset.tab);}catch(e){}
   if(b.dataset.tab==='dash')drawTrend();
 });});
-var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(!document.getElementById('view-dash').hidden)drawTrend();},120);});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(!document.getElementById('view-dash').hidden){drawTrend();if(SVIEW==='chart')renderStabChart();}},120);});
 
 document.querySelectorAll('#toptabs button').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('#toptabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
