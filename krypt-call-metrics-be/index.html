@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krypt Call Metrics BE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --ink:#15181d; --ink2:#4a525e; --ink3:#7a838f;
+  --line:#e2e6eb; --accent:#3a5bd9; --accent-soft:#e8edfc;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --bad:#c0352b; --bad-soft:#fbe5e3; --warn:#b26a00; --warn-soft:#fdf1dc;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --ink:#e9ecf1; --ink2:#aeb5c0; --ink3:#7d8591;
+    --line:#2a2f38; --accent:#8aa2ff; --accent-soft:#1f2740;
+    --ok:#4cc27f; --ok-soft:#14301f; --bad:#ff7b70; --bad-soft:#3a1a18; --warn:#f0b04a; --warn-soft:#352812;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --ink:#e9ecf1; --ink2:#aeb5c0; --ink3:#7d8591;
+  --line:#2a2f38; --accent:#8aa2ff; --accent-soft:#1f2740;
+  --ok:#4cc27f; --ok-soft:#14301f; --bad:#ff7b70; --bad-soft:#3a1a18; --warn:#f0b04a; --warn-soft:#352812;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:15px;line-height:1.65}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:12px 16px 0}
+.bar .name{font-weight:600;font-size:14px;color:var(--ink2)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{font:inherit;font-size:14px;font-weight:500;background:none;border:0;border-bottom:2px solid transparent;color:var(--ink3);padding:10px 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:8px 16px 64px}
+section[hidden]{display:none}
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 28px 28px;margin-top:20px}
+h1{font-size:26px;line-height:1.3;margin:24px 0 8px}
+h2{font-size:20px;margin:36px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:24px 0 6px}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--panel2);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto}
+pre code{background:none;padding:0;font-size:13px}
+.math{text-align:center;overflow-x:auto;padding:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:600}
+td p,li p{margin:0}
+li{margin:4px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+figure{margin:16px 0;overflow-x:auto}
+.diagram{width:100%;min-width:620px;height:auto;font-family:inherit;font-size:13px}
+.diagram .t{font-size:15px;font-weight:600;fill:var(--ink)}
+.diagram .b{font-weight:600;fill:var(--ink)}
+.diagram .s{font-size:11.5px;fill:var(--ink3)}
+.diagram .s.ink{fill:var(--ink)}
+.diagram .box{fill:none;stroke:var(--ink3);stroke-width:1.25}
+.diagram .box.bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2}
+.diagram .box.good{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2}
+.diagram .edges{fill:none;stroke:var(--ink3);stroke-width:1.25}
+.diagram .ah{fill:var(--ink3)}
+@media (max-width:640px){.doc{padding:4px 16px 20px;border-radius:0;margin:12px -16px 0;border-left:0;border-right:0}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="name">Krypt Call Metrics: chuẩn bị implement BE</div>
+<nav role="tablist">
+<button role="tab" id="t-qa" aria-controls="qa" aria-selected="true" data-tab="qa">Câu hỏi cho BE</button>
+<button role="tab" id="t-spec" aria-controls="spec" aria-selected="false" data-tab="spec">Design spec gửi report</button>
+</nav></div></header>
+<main>
+<section id="qa" role="tabpanel" aria-labelledby="t-qa"><div class="doc">
+<h1 id="krypt-call-metrics-câu-hỏi-cho-be-trước-khi-implement">Krypt Call Metrics: câu hỏi cho BE trước khi implement</h1>
+<p><time data-atom="date" datetime="2026-12-14">2026-12-14</time></p>
+<p>Theo spec SDK hiện tại, mỗi máy tham gia cuộc gọi gửi một report riêng. BE phải ghép các report này thành một cuộc gọi rồi tính 12 AC. Còn 33 điểm cần SDK, PO hoặc BE chốt trước để số liệu đúng; 19 điểm trong đó chặn implement.</p>
+<h2 id="danh-sách-câu-hỏi">Danh sách câu hỏi</h2>
+<p>&quot;Chặn&quot; là câu phải có trả lời mới implement đúng được. &quot;Mặc định&quot; là câu BE làm theo đề xuất trước, chốt sau. Câu 22 (gán platform) ảnh hưởng nhiều nhất, nên chốt trước.</p>
+<table><thead><tr><th>#</th><th>Câu hỏi</th><th>Mục</th><th>Ai trả lời</th><th>Mức</th><th>Trạng thái</th></tr></thead><tbody><tr><td>1</td><td>Mọi máy có nhận cùng một <code>call_id</code> không?</td><td>Ghép report</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>2</td><td><code>instance_id</code> sinh thế nào, giữ bao lâu?</td><td>Ghép report</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>3</td><td>Cuộc gọi cần những report nào thì được coi là đủ?</td><td>Ghép report</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>4</td><td>Hai máy callee cùng báo <code>answered</code> thì chọn máy nào?</td><td>Ghép report</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>5</td><td>Có thể có hơn một report caller không?</td><td>Ghép report</td><td>SDK</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>6</td><td>Kỳ tính theo múi giờ nào, tuần bắt đầu thứ mấy?</td><td>Kỳ báo cáo</td><td>PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>7</td><td>Khi nào một kỳ được coi là đã chốt?</td><td>Kỳ báo cáo</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>8</td><td>Thời gian reo đo bằng đồng hồ nào?</td><td>AC2</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>9</td><td>Máy reo sau khi máy khác đã nhấc có được tính không?</td><td>AC2</td><td>SDK</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>10</td><td>Các report nói khác nhau thì tin bên nào?</td><td>AC3</td><td>BE</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>11</td><td>Một máy từ chối thì cả cuộc gọi kết thúc?</td><td>AC3</td><td>PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>12</td><td>AC4 xét những máy nào?</td><td>AC4, AC5</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>13</td><td>Thời gian kết nối đo từ mốc nào?</td><td>AC4, AC5</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>14</td><td>Thiếu report của một bên thì xử lý thế nào?</td><td>AC4, AC5</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>15</td><td>MOS của một cuộc là min hay trung bình hai bên?</td><td>AC6</td><td>PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>16</td><td>Trễ một chiều có phải cộng hai chặng không?</td><td>AC6</td><td>SDK, PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>17</td><td>Loại cuộc gọi (audio, video, share) lấy từ bên nào?</td><td>AC6</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>18</td><td>Cuộc quanh mốc 10 s mà hai bên ghi <code>talk_ms</code> khác nhau</td><td>AC6</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>19</td><td>Cắt theo loại mạng khi Web không biết loại mạng</td><td>AC6</td><td>PO</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>20</td><td>Một lần gián đoạn được hai bên cùng ghi thì đếm thế nào?</td><td>AC7, AC8</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>21</td><td>Một bên crash thì bên còn lại ghi gì?</td><td>AC7, AC8</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>22</td><td>Một cuộc iOS → Web được tính vào platform nào?</td><td>AC9–AC11</td><td>PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>23</td><td>Cuộc giữa bản mới và bản cũ thuộc phiên bản nào?</td><td>AC9–AC11</td><td>PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>24</td><td>Hai bên báo hai lý do khác nhau thì chọn nhóm nào?</td><td>AC9–AC11</td><td>PO, BE</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>25</td><td>Danh sách và chi tiết cuộc gọi hiển thị số của bên nào?</td><td>AC9–AC11</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>26</td><td>Mốc 20 cuộc mỗi platform được đếm theo cách nào?</td><td>AC12</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>27</td><td>Report của máy callee phụ bị mất có làm giảm độ phủ không?</td><td>AC12</td><td>BE</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>28</td><td>Hết giờ chờ là 30 hay 45 s? Thêm <code>ring_timeout_ms</code> vào report?</td><td>AC3</td><td>SDK, PO</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>29</td><td><code>ring_ms</code> của caller dừng ở mốc nào?</td><td>AC3</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>30</td><td>Danh sách sự kiện cố định cho <code>timeline</code></td><td>AC3, AC10</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr><tr><td>31</td><td>Phân biệt &quot;B không reo&quot; với &quot;report của B bị mất&quot; thế nào?</td><td>AC2, AC3</td><td>SDK</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>32</td><td>Bấm nhấc nhưng lỗi thì có ghi mốc nhấc không?</td><td>AC3</td><td>SDK</td><td>Mặc định</td><td><span class="pill">Mở</span></td></tr><tr><td>33</td><td>Đồng hồ có chạy tiếp khi máy ngủ không?</td><td>AC4, AC5</td><td>SDK</td><td>Chặn</td><td><span class="pill">Mở</span></td></tr></tbody></table>
+<h2 id="tình-huống-ví-dụ">Tình huống ví dụ</h2>
+<p>Một cuộc gọi bình thường có thể sinh ra 4 report, và chỉ 2 trong số đó mang số liệu chất lượng. A (iOS) gọi B. B đăng nhập trên 3 máy: B1 (Web), B2 (iOS), B3 (Android). Cả ba máy reo, B1 nhấc, hai bên nói chuyện 3 phút rồi cúp.</p>
+<table><thead><tr><th>Report</th><th><code>role</code></th><th><code>outcome.answer</code></th><th>Có số liệu gì</th><th>BE dùng vào đâu</th></tr></thead><tbody><tr><td>A</td><td>caller</td><td>answered</td><td><code>dialed_at_ms</code>, kết nối, audio/video, gián đoạn, verdict</td><td>Mọi AC</td></tr><tr><td>B1</td><td>callee</td><td>answered</td><td><code>rang_at_ms</code>, nhấc máy, kết nối, audio/video, verdict</td><td>Mọi AC</td></tr><tr><td>B2</td><td>callee</td><td>answered_elsewhere</td><td>Chỉ có <code>rang_at_ms</code></td><td>AC2 (máy reo sớm nhất)</td></tr><tr><td>B3</td><td>callee</td><td>answered_elsewhere</td><td>Chỉ có <code>rang_at_ms</code></td><td>AC2 (máy reo sớm nhất)</td></tr></tbody></table>
+<p>Mỗi máy đo phần nó <strong>nhận</strong> và chặng mạng của chính nó tới SFU. Vì vậy report A và report B1 không phải hai bản sao của cùng một số, mà là hai chiều khác nhau của cuộc gọi. Phần lớn câu hỏi bên dưới xuất phát từ điểm này.</p>
+<h2 id="ghép-report-thành-cuộc-gọi">Ghép report thành cuộc gọi</h2>
+<p>BE ghép report chỉ dựa vào <code>call_id</code> và chống trùng bằng khoá <code>call_id + role + instance_id</code>. Cả hai field này đều chưa được định nghĩa rõ.</p>
+<p><strong>1. Mọi máy có nhận cùng một <code>call_id</code> không?</strong> · SDK · Chặn</p>
+<p>Mô tả: BE ghép 4 report chỉ bằng <code>call_id</code>. Cần xác nhận <code>call_id</code> do signaling sinh ra và tới được cả caller lẫn mọi máy callee, kể cả máy reo qua push.</p>
+<p>Lý do: nếu một máy tự sinh id riêng (ví dụ push tới trước khi có <code>call_id</code>), report của nó không ghép được và cuộc gọi bị đếm hai lần, sai quy tắc đếm một lần (1.7, 2.9).</p>
+<p><strong>2. <code>instance_id</code> sinh thế nào, giữ bao lâu?</strong> · SDK · Chặn</p>
+<p>Mô tả: spec không định nghĩa field này; nó chỉ xuất hiện trong khoá lưu và bảng field bắt buộc. Trong JSON mẫu, <code>…0a</code> giữ nguyên qua 6 cuộc gọi khác nhau, còn <code>…0b</code> vừa là máy iOS (mẫu 2) vừa là máy Web macOS (mẫu 4).</p>
+<p>Lý do: id giữ nguyên qua nhiều cuộc là định danh cố định của thiết bị, điều story cấm (quy tắc chung, 10.12): gom theo id là lần ra lịch sử gọi của một máy. Nếu hai máy trùng id, report sau ghi đè report trước, có thể mất chính report <code>answered</code>.</p>
+<p>Đề xuất: mỗi máy sinh id ngẫu nhiên mới cho mỗi cuộc gọi. BE chỉ cần phân biệt các máy trong cùng một cuộc. Trên Web cần chốt id theo tab hay theo trình duyệt.</p>
+<p><strong>3. Cuộc gọi cần những report nào thì được coi là đủ?</strong> · BE · Mặc định</p>
+<p>Mô tả: B2 và B3 chỉ đóng góp <code>rang_at_ms</code>.</p>
+<p>Lý do: nếu bắt chờ đủ report của mọi máy, chỉ cần B3 hết pin là cuộc gọi bị tính &quot;không đủ dữ liệu&quot;, kéo độ phủ AC12 xuống oan.</p>
+<p>Đề xuất: đủ = có report <code>final</code> của caller và của máy callee được chọn. Máy được chọn: máy có <code>answered</code>; không có thì máy đã bấm từ chối; không có nữa thì bất kỳ máy nào, bỏ <code>answered_elsewhere</code> và <code>REJECTED_ELSEWHERE</code>.</p>
+<p><strong>4. Hai máy callee cùng báo <code>answered</code> thì chọn máy nào?</strong> · SDK · Chặn</p>
+<p>Mô tả: story 4.8 nói hệ thống chọn một máy khi hai máy nhấc gần như cùng lúc. Spec không nói máy thua ghi gì: <code>answered_elsewhere</code>, <code>CALL_TAKEN</code>, hay vẫn <code>answered</code> rồi lỗi.</p>
+<p>Lý do: <code>CALL_TAKEN</code> đang thuộc nhóm <code>server</code>. Nếu máy thua ghi mã này, BE đếm nhầm thành lỗi server (AC10) và có thể kéo AC4 xuống, trái với 4.8.</p>
+<p>Đề xuất: máy thua ghi <code>answered_elsewhere</code>. Nếu BE vẫn thấy hai report <code>answered</code>, chọn máy có <code>connect.outcome = in_call</code> và đếm vào counter bất thường.</p>
+<p><strong>5. Có thể có hơn một report caller không?</strong> · SDK · Mặc định</p>
+<p>Mô tả: A cũng có thể đăng nhập nhiều máy, nhưng chỉ máy bấm gọi mới có cuộc gọi.</p>
+<p>Lý do: BE cần biết có được giả định mỗi cuộc chỉ có một caller không.</p>
+<p>Đề xuất: nếu có hai report caller, giữ report <code>final</code> mới nhất và đếm vào counter bất thường.</p>
+<h2 id="kỳ-báo-cáo">Kỳ báo cáo</h2>
+<p>Cuộc gọi được xếp vào kỳ theo <code>started_at</code> của caller (epoch, giây), thiếu thì lấy của callee, không theo giờ BE nhận report.</p>
+<p><strong>6. Kỳ tính theo múi giờ nào, tuần bắt đầu thứ mấy?</strong> · PO · Chặn</p>
+<p>Mô tả: story có kỳ ngày, tuần, tháng nhưng chưa nói múi giờ và ngày đầu tuần.</p>
+<p>Lý do: cuộc gọi lúc 23:30 giờ Việt Nam rơi sang ngày khác nếu tính theo UTC. Kết luận ổn định cần K = 4 kỳ liên tiếp (AC11) và mốc 20 cuộc mỗi kỳ (AC12), nên lệch múi giờ làm đổi số của mọi kỳ.</p>
+<p>Đề xuất: giờ Việt Nam (UTC+7), tuần bắt đầu thứ Hai.</p>
+<p><strong>7. Khi nào một kỳ được coi là đã chốt?</strong> · BE · Mặc định</p>
+<p>Mô tả: report có thể tới muộn tới 24 h (thời gian giữ trong hàng đợi), hoặc lâu hơn khi app crash và lần mở sau mới gửi.</p>
+<p>Lý do: AC12 (12.4) cần tỷ lệ dữ liệu đến muộn, nên phải định nghĩa &quot;muộn&quot; là sau mốc nào. AC11 (11.6) cần đánh dấu kỳ &quot;đang cập nhật&quot;.</p>
+<p>Đề xuất: kỳ chốt sau 48 h kể từ lúc kỳ kết thúc. Report tới sau mốc đó vẫn được tính vào đúng kỳ của cuộc gọi, nhưng đếm là đến muộn.</p>
+<h2 id="ac2-thời-gian-reo">AC2: thời gian reo</h2>
+<p>Spec SDK tính thời gian reo bằng cách trừ giờ của hai máy khác nhau: <code>rang_at_ms</code> (đồng hồ máy B) − <code>dialed_at_ms</code> (đồng hồ máy A). Đồng hồ điện thoại thường lệch nhau vài trăm ms, có máy lệch vài giây, trong khi ngưỡng chỉ là 3 s và mục tiêu p95 là 1,5 s.</p>
+<p>Ví dụ với thời gian reo thật là 1,0 s:</p>
+<table><thead><tr><th>Đồng hồ máy B so với máy A</th><th>BE tính ra</th><th>Kết luận của BE</th><th>Thực tế</th></tr></thead><tbody><tr><td>Khớp</td><td>1,0 s</td><td>Đạt</td><td>Đúng</td></tr><tr><td>Nhanh 2,5 s</td><td>3,5 s</td><td>Không đạt</td><td>Sai</td></tr><tr><td>Chậm 2 s</td><td>−1,0 s, kẹp về 0</td><td>Đạt, reo tức thì</td><td>Sai</td></tr></tbody></table>
+<p><strong>8. Thời gian reo đo bằng đồng hồ nào?</strong> · SDK · Chặn</p>
+<p>Mô tả: khi B có nhiều máy, BE lấy <code>min(rang_at_ms)</code> của B1, B2, B3 rồi trừ <code>dialed_at_ms</code> của A.</p>
+<p>Lý do: lấy <code>min</code> sẽ chọn trúng máy có đồng hồ chậm nhất, không phải máy reo sớm nhất. Người càng nhiều máy thì thời gian reo càng có vẻ nhanh, nên AC2 đẹp hơn thực tế.</p>
+<p>Đề xuất: nếu signaling báo cho A lúc máy B bắt đầu reo, caller tự đo bằng một đồng hồ. Nếu không, mỗi report gửi kèm <code>sent_at_ms</code> để BE ước lượng độ lệch đồng hồ từng máy (xem design spec gửi report). Nếu cả hai đều không làm được, ghi giới hạn này lên dashboard.</p>
+<p><strong>9. Máy reo sau khi máy khác đã nhấc có được tính không?</strong> · SDK · Mặc định</p>
+<p>Mô tả: push tới B3 chậm, B3 reo khi B1 đã nhấc rồi nhận ngay <code>answered_elsewhere</code>.</p>
+<p>Lý do: mốc này không ảnh hưởng tới <code>min</code>, nhưng làm sai các thống kê theo máy, ví dụ tỷ lệ reo qua push ở giai đoạn 2.</p>
+<p>Đề xuất: BE chỉ dùng <code>rang_at_ms</code> của máy reo trước lúc có người nhấc. Cần SDK xác nhận máy có reo và gửi report trong trường hợp này không.</p>
+<h2 id="ac3-kết-quả-cuộc-gọi-và-ca-không-bắt-máy">AC3: kết quả cuộc gọi và ca không bắt máy</h2>
+<p>Spec SDK đủ để ra kết quả AC3 cho ca không bắt máy. Nó chưa đủ để đo thời gian reo cho chính xác, biết vì sao B không reo, và chốt thời gian chờ.</p>
+<p>Ca cơ bản theo mẫu 6 (B có một máy, hết giờ):</p>
+<pre><code>A:  t=0 bấm gọi ─ 420 call_ack ────── chờ 30 000 ────── 30 500 end (NO_ANSWER)
+    dialed_at_ms = …400120         ring_ms = 30000 (tính từ call_ack)
+B:           t=0 máy reo (rang_at_ms = …400900) ─────── end (NO_ANSWER)
+             spec không có mẫu JSON nào cho phía callee trong ca này</code></pre>
+<table><thead><tr><th>Biến thể</th><th>Report A</th><th>Report B</th><th>BE tính được</th><th>Spec chưa rõ</th></tr></thead><tbody><tr><td>B reo, hết giờ</td><td><code>no_answer</code>, <code>ring_ms</code> 30000</td><td><code>no_answer</code>, mỗi máy reo gửi một report</td><td>AC3 = no_answer; B reo bao lâu = <code>end</code> của B</td><td>Hết giờ 30 hay 45 s</td></tr><tr><td>Server báo nhầm <code>CALL_REJECTED</code> (lỗi đã biết)</td><td><code>rejected</code></td><td><code>no_answer</code></td><td>Có report B thì theo B; không có thì <code>ring_ms</code> ≥ timeout → no_answer</td><td>Report không có <code>ring_timeout_ms</code></td></tr><tr><td>Không máy nào của B reo</td><td><code>no_answer</code> sau 30 s</td><td>Không có</td><td>AC2 không đạt</td><td>Không phân biệt được với &quot;report B bị mất&quot;; không có lý do cho AC10 (2.4)</td></tr><tr><td>A huỷ trước 3 s, B chưa reo</td><td><code>caller_cancelled</code>, <code>end</code> &lt; 3000</td><td>Không có</td><td>Loại khỏi AC2 (2.5)</td><td>Cùng sự mơ hồ &quot;không có report B&quot;</td></tr><tr><td>A huỷ sau 3 s, B chưa reo</td><td><code>caller_cancelled</code>, <code>end</code> &gt; 3000</td><td>Không có</td><td>AC2 không đạt (2.10)</td><td>Mẫu 7 có <code>ring_ms</code> 4000 nhưng <code>end</code> 6000</td></tr><tr><td>B bấm nhấc nhưng lỗi (mic bị từ chối)</td><td>Spec ghi &quot;theo tin server gửi (chưa kiểm)&quot;</td><td><code>system_error</code></td><td>AC3 = system_error</td><td>Mất mốc nhấc; chưa biết report A ghi gì</td></tr><tr><td>App B bị OS tắt khi đang reo</td><td><code>no_answer</code></td><td><code>APP_TERMINATED</code> ở lần mở sau, có thể không bao giờ</td><td>—</td><td>Chết khi đang reo không phải cuộc rớt, BE phải tách riêng</td></tr></tbody></table>
+<p><strong>10. Các report nói khác nhau thì tin bên nào?</strong> · BE · Chặn</p>
+<p>Mô tả: mỗi cuộc phải có đúng một trong 6 kết quả, nhưng các report có thể mâu thuẫn, ví dụ A ghi <code>CALL_REJECTED</code> còn B1 ghi <code>no_answer</code>.</p>
+<p>Lý do: không có thứ tự ưu tiên thì kết quả phụ thuộc report nào tới trước, nên phân bố 6 kết quả và tỷ lệ lỗi hệ thống ≤ 1% không ổn định.</p>
+<p>Đề xuất: ưu tiên report của máy callee đã có hành động (nhấc hoặc từ chối). Không có thì dùng report của caller sau khi áp luật hết giờ. Thứ tự khi gộp: busy → answered → system_error → rejected → caller_cancelled → no_answer.</p>
+<p><strong>11. Một máy từ chối thì cả cuộc gọi kết thúc?</strong> · PO · Chặn</p>
+<p>Mô tả: story 3.7 ghi rõ đây là giả định. Spec SDK đã có <code>REJECTED_ELSEWHERE</code>, tức là đang làm theo giả định này.</p>
+<p>Lý do: nếu sản phẩm đổi sang &quot;một máy từ chối, máy khác vẫn reo&quot;, quy tắc chọn máy callee và kết quả AC3 đều phải đổi.</p>
+<p><strong>28. Hết giờ chờ là 30 hay 45 s?</strong> · SDK, PO · Chặn</p>
+<p>Mô tả: story chốt 30 s (3.3), mẫu 6 dùng 30 s, phần chữ của spec ghi server mặc định 45 s.</p>
+<p>Lý do: BE cần giá trị này để sửa các cuộc bị ghi nhầm <code>CALL_REJECTED</code>. Nếu SDK và server dùng hai số khác nhau, phân bố no_answer / rejected sẽ sai.</p>
+<p>Đề xuất: thêm <code>ring_timeout_ms</code> (giá trị server báo trong <code>call_ack</code>) vào report của caller.</p>
+<p><strong>29. <code>ring_ms</code> của caller dừng ở mốc nào?</strong> · SDK · Chặn</p>
+<p>Mô tả: ở mẫu 1, <code>setup_ms</code> 420 + <code>ring_ms</code> 5200 = mốc <code>answer</code> 5620, nên <code>ring_ms</code> là thời gian A chờ tính từ <code>call_ack</code>, không phải &quot;bấm gọi → máy reo&quot;. Các mẫu 5, 6, 7 cộng lại không khớp với mốc <code>end</code>.</p>
+<p>Lý do: tên field dễ khiến BE dùng nhầm cho AC2. Luật hết giờ ở câu 28 cũng dựa vào field này.</p>
+<p><strong>30. Danh sách sự kiện cố định cho <code>timeline</code></strong> · SDK · Chặn</p>
+<p>Mô tả: mẫu 1 có <code>call_ack</code> và <code>answer</code>, mẫu 10 (cũng là caller) thì không. Timeline của callee không có mốc <code>ring</code>; t=0 được ngầm hiểu là lúc reo.</p>
+<p>Lý do: AC10 (10.11) cần hiển thị timeline gồm bấm gọi, máy reo, nhấc, kết nối, gián đoạn, kết thúc. Không có danh sách cố định thì BE không dựng được timeline chuẩn.</p>
+<p>Đề xuất: cố định các sự kiện start, call_ack, ring, answer, connected, disconnected, reconnected, share_start, share_stop, end. Callee có mốc <code>ring</code> rõ ràng.</p>
+<p><strong>31. Phân biệt &quot;B không reo&quot; với &quot;report của B bị mất&quot; thế nào?</strong> · SDK · Mặc định</p>
+<p>Mô tả: khi không máy nào của B reo, B không gửi gì. A chỉ ghi <code>NO_ANSWER</code> hoặc <code>LOCAL_HANGUP</code>, cả hai đều có <code>category = null</code>.</p>
+<p>Lý do: story 2.4 yêu cầu đưa lý do không reo sang AC10. Hiện không có nguồn nào cho lý do này.</p>
+<p>Đề xuất: nếu server trả cho A tin kiểu &quot;callee offline&quot; hoặc &quot;đã gửi push&quot;, SDK ghi vào report của A. Nếu không, BE xếp vào nhóm &quot;Chưa rõ lý do&quot;.</p>
+<p><strong>32. Bấm nhấc nhưng lỗi thì có ghi mốc nhấc không?</strong> · SDK · Mặc định</p>
+<p>Mô tả: mẫu 3 có <code>answer_pressed = true</code> nhưng timeline chỉ có <code>start → end</code>.</p>
+<p>Lý do: không đo được thời gian reo → nhấc (AC3, giai đoạn 2) đúng ở những cuộc lỗi hệ thống, và timeline AC10 thiếu bước bị lỗi.</p>
+<h2 id="ac4-ac5-kết-nối">AC4, AC5: kết nối</h2>
+<p>AC4 cần <code>connect_ok = true</code> ở cả caller lẫn máy callee được chọn. AC5 hiện lấy max <code>answer_to_audio_ms</code> của hai bên, nhưng hai bên đo từ hai mốc khác nhau.</p>
+<p><strong>12. AC4 xét những máy nào?</strong> · BE · Mặc định</p>
+<p>Mô tả: B2, B3 có <code>connect_ok = null</code>.</p>
+<p>Lý do: nếu không loại hai máy này ra rõ ràng, chúng có thể bị đếm là không kết nối được, sai với 4.8.</p>
+<p>Đề xuất: chỉ xét A và máy callee được chọn.</p>
+<p><strong>13. Thời gian kết nối đo từ mốc nào?</strong> · SDK · Chặn</p>
+<p>Mô tả: callee đo từ lúc bấm nhấc, caller đo từ lúc biết callee đã nhấc. Ghép mẫu 1 và mẫu 2 (giả sử hai đồng hồ khớp): từ lúc callee bấm nhấc tới lúc caller nghe được tiếng là <strong>1430 ms</strong>, còn max(640, 810) = <strong>810 ms</strong>. Phần chênh là 790 ms trễ signaling để caller biết callee đã nhấc.</p>
+<p>Lý do: story 5.2 đo từ lúc người nhận bấm nhấc. Lấy max bỏ sót trễ signaling, nên AC5 (p95 ≤ 2 s) và AC4 (T = 2 s) đẹp hơn thực tế. Trễ signaling khác nhau theo platform, nên cách đo này cũng làm lệch so sánh ở AC9.</p>
+<p>Đề xuất: SDK đưa cả hai phép đo về cùng mốc là lúc callee bấm nhấc, hoặc gửi mốc giờ thật (epoch ms) của <code>answer</code> và của gói tiếng đầu tiên để BE tự tính.</p>
+<p><strong>14. Thiếu report của một bên thì xử lý thế nào?</strong> · BE · Mặc định</p>
+<p>Mô tả: A gửi được nhưng report của B1 bị mất, hoặc ngược lại.</p>
+<p>Lý do: đưa cuộc đó vào mẫu số và chỉ dựa vào một bên thì AC4 bị tính sai; bỏ đi thì độ phủ AC12 giảm. Phải chọn một cách và dùng nhất quán.</p>
+<p>Đề xuất: loại khỏi mẫu số của các chỉ số cần hai bên (AC1, AC4, AC5) và đánh dấu &quot;không đủ&quot;. Các chỉ số đọc được từ một bên (AC3, AC7 khi bên đó báo rớt) vẫn dùng.</p>
+<p><strong>33. Đồng hồ có chạy tiếp khi máy ngủ không?</strong> · SDK · Chặn</p>
+<p>Mô tả: spec yêu cầu &quot;đồng hồ đơn điệu&quot; nhưng không nói loại nào. iOS <code>mach_absolute_time</code> và Android <code>uptimeMillis</code> dừng khi máy ngủ; <code>mach_continuous_time</code> và <code>elapsedRealtime</code> thì không.</p>
+<p>Lý do: story 5.4 yêu cầu thời gian kết nối đúng kể cả khi app vào nền. Dùng loại dừng khi ngủ thì thời gian ra ngắn hơn thật, cả ở AC2, AC5 và AC8.</p>
+<h2 id="ac6-chất-lượng-khi-hai-bên-cùng-gửi-số">AC6: chất lượng khi hai bên cùng gửi số</h2>
+<p>Report A cho biết A nghe B thế nào, report B1 cho biết B1 nghe A thế nào. Mỗi bên cũng chỉ đo chặng mạng của mình tới SFU. Vì vậy mỗi chỉ số cần một quy tắc ghép riêng.</p>
+<table><thead><tr><th>Chỉ số</th><th>Report A nói gì</th><th>Report B1 nói gì</th><th>Quy tắc cho cả cuộc (đề xuất)</th><th>Ai quyết</th></tr></thead><tbody><tr><td>MOS</td><td>Chất lượng A nghe</td><td>Chất lượng B1 nghe</td><td>min(A, B1)</td><td>PO (câu 15)</td></tr><tr><td>MOS trung bình của kỳ</td><td>—</td><td>—</td><td>Trung bình MOS của từng cuộc, không phải của từng report</td><td>BE</td></tr><tr><td>Mất gói, jitter</td><td>Chiều B1→A</td><td>Chiều A→B1</td><td>max(A, B1)</td><td>BE</td></tr><tr><td>Trễ một chiều</td><td>RTT/2 chặng A</td><td>RTT/2 chặng B1</td><td>Chặng A + chặng B1</td><td>SDK, PO (câu 16)</td></tr><tr><td><code>audio_ok</code>, <code>video_ok</code></td><td>Verdict phía A</td><td>Verdict phía B1</td><td>Một bên <code>false</code> thì cả cuộc không đạt</td><td>Đã có trong spec</td></tr><tr><td>Share màn hình</td><td><code>sent.*</code> ở máy share</td><td><code>received.*</code> ở máy xem</td><td>Ghép theo công thức của spec</td><td>Đã có trong spec</td></tr><tr><td><code>talk_ms</code></td><td>184000</td><td>183000</td><td>Lấy của caller, thiếu thì của callee</td><td>BE (câu 18)</td></tr></tbody></table>
+<p><strong>15. MOS của một cuộc là min hay trung bình hai bên?</strong> · PO · Chặn</p>
+<p>Mô tả: mẫu 1 + 2: A 4,31, B1 3,62. Lấy min ra 3,62, lấy trung bình ra 3,97.</p>
+<p>Lý do: ngưỡng MOS trung bình là 4,0 nên hai cách cho kết luận khác nhau. Min phản ánh đúng hơn vì chỉ cần một người nghe kém là cuộc gọi đã kém. MOS của kỳ phải tính theo cuộc, nếu không cuộc đủ hai bên bị tính gấp đôi.</p>
+<p><strong>16. Trễ một chiều có phải cộng hai chặng không?</strong> · SDK, PO · Chặn</p>
+<p>Mô tả: mỗi máy đo RTT/2 tới SFU, tức chỉ chặng của mình. Trễ đầu cuối từ A tới B1 gần bằng tổng hai chặng: mẫu 1 + 2 là 80 + 310 = 390 ms.</p>
+<p>Lý do: ngưỡng 500 ms trong story là trễ người dùng cảm nhận, tức là đầu cuối. SDK đang so từng chặng riêng với 500 ms nên cho qua những cuộc thật ra không đạt. <code>pass_ratio.delay</code> và <code>audio_ok</code> cũng bị ảnh hưởng.</p>
+<p><strong>17. Loại cuộc gọi (audio, video, share) lấy từ bên nào?</strong> · BE · Mặc định</p>
+<p>Mô tả: <code>media</code> của hai bên có thể khác nhau, ví dụ A bật camera, B1 trên Web thì không.</p>
+<p>Lý do: story 6.7 chỉ xét video với cuộc gọi video; giai đoạn 2 còn cắt theo loại cuộc gọi.</p>
+<p>Đề xuất: lấy hợp của hai bên; chấm video theo bên nhận hình.</p>
+<p><strong>18. Cuộc quanh mốc 10 s mà hai bên ghi <code>talk_ms</code> khác nhau</strong> · BE · Mặc định</p>
+<p>Mô tả: A ghi 9,8 s, B1 ghi 10,2 s. Một bên có <code>audio_ok = null</code>, bên kia có <code>true</code> hoặc <code>false</code>.</p>
+<p>Lý do: story 1.12 và 6 không xét chất lượng cuộc ngắn hơn 10 s. Không có quy tắc thì cùng một cuộc vừa được xét vừa không.</p>
+<p>Đề xuất: dùng <code>talk_ms</code> của caller (thiếu thì của callee) để quyết định có xét không. Nếu xét, bên nào có verdict thì dùng verdict đó.</p>
+<p><strong>19. Cắt theo loại mạng khi Web không biết loại mạng</strong> · PO · Mặc định</p>
+<p>Mô tả: Web gần như luôn ghi <code>network = unknown</code>; iOS ghi được wifi, 4g, switch.</p>
+<p>Lý do: giai đoạn 2 cắt AC5, AC6, AC7 theo loại mạng. Cuộc iOS ↔ Web chỉ biết mạng của một bên, nên số liệu theo loại mạng sẽ nghiêng về iOS.</p>
+<h2 id="ac7-ac8-rớt-và-nối-lại">AC7, AC8: rớt và nối lại</h2>
+<p>Cuộc bị tính là rớt khi một trong hai bên có <code>dropped = true</code>. Gián đoạn lấy từ <code>disconnects</code> có <code>side = self</code> của hai bên. Cả hai quy tắc đều vướng khi không có mốc giờ chung giữa hai máy.</p>
+<p><strong>20. Một lần gián đoạn được hai bên cùng ghi thì đếm thế nào?</strong> · SDK · Chặn</p>
+<p>Mô tả: mạng của A mất thì A ghi <code>side = self</code>, B1 ghi <code>side = peer</code>. Nếu sự cố ở SFU, cả hai có thể cùng ghi <code>self</code>.</p>
+<p>Lý do: story 8.6 yêu cầu chỉ đếm một lần. <code>t_ms</code> là thời gian tương đối theo đồng hồ từng máy, nên BE không đối chiếu được để gộp. Đếm đôi làm tỷ lệ gián đoạn và mẫu số AC8 bị thổi phồng.</p>
+<p>Đề xuất: SDK gửi thêm mốc giờ thật (epoch ms) cho mỗi lần gián đoạn. BE gộp các lần chồng nhau trong khoảng ±2 s, sau khi hiệu chỉnh độ lệch đồng hồ bằng <code>sent_at_ms</code>.</p>
+<p><strong>21. Một bên crash thì bên còn lại ghi gì?</strong> · SDK · Chặn</p>
+<p>Mô tả: A crash giữa cuộc. B1 có thể ghi <code>REMOTE_HANGUP</code> (như cúp bình thường) hoặc một lần gián đoạn <code>peer</code> không nối lại được.</p>
+<p>Lý do: story 7.5 yêu cầu tính là rớt. Nếu B1 ghi như cúp bình thường, cuộc chỉ bị tính là rớt khi A mở lại app và gửi <code>APP_TERMINATED</code>. A không mở lại thì cuộc rớt bị tính là cuộc tốt.</p>
+<p>Đề xuất: khi mất liên lạc với bên kia mà không nhận được tin cúp máy, SDK ghi một lần gián đoạn <code>peer</code> với <code>not_recovered</code> và <code>end.reason</code> thuộc nhóm network, không ghi <code>REMOTE_HANGUP</code>.</p>
+<h2 id="ac9ac11-platform-phiên-bản-và-lý-do-lỗi">AC9–AC11: platform, phiên bản và lý do lỗi</h2>
+<p>Một cuộc gọi có hai bên với hai platform, hai phiên bản app và có thể hai lý do lỗi. Mọi chiều cắt của story đều phụ thuộc cách gán cuộc gọi cho một bên.</p>
+<p><strong>22. Một cuộc iOS → Web được tính vào platform nào?</strong> · PO · Chặn</p>
+<p>Mô tả: có ba cách.</p>
+<table><thead><tr><th>Cách</th><th>Mô tả</th><th>Hệ quả</th></tr></thead><tbody><tr><td>a</td><td>Theo platform của caller</td><td>Đơn giản, nhưng lỗi nằm ở phía Web bị đổ cho iOS</td></tr><tr><td>b</td><td>Tính vào cả hai platform</td><td>Mỗi platform thấy đúng các cuộc nó tham gia; tổng các platform lớn hơn tổng số cuộc</td></tr><tr><td>c</td><td>Chỉ số theo chiều (MOS, mất gói) gán cho platform bên nhận; chỉ số theo cuộc (AC1–AC5, AC7) dùng cách b</td><td>Đúng nhất, phức tạp hơn</td></tr></tbody></table>
+<p>Lý do: quy tắc chung yêu cầu mọi metric cắt được theo platform. AC12 cần 20 cuộc mỗi platform, AC11 kết luận ổn định theo từng platform. Chọn cách khác nhau thì số và kết luận của từng platform khác nhau.</p>
+<p>Đề xuất: cách c, cộng chiều cặp caller → callee (AC9). Dashboard ghi rõ tổng các platform có thể lớn hơn tổng số cuộc.</p>
+<p><strong>23. Cuộc giữa bản mới và bản cũ thuộc phiên bản nào?</strong> · PO · Chặn</p>
+<p>Mô tả: cùng vấn đề với câu 22 nhưng cho <code>app_build</code> và <code>sdk_version</code>.</p>
+<p>Lý do: AC11 so bản mới với bản trước, AC9 xếp hạng theo phiên bản. Nếu lỗi nằm ở bản cũ của B1 nhưng cuộc được tính cho bản mới của A, PO sẽ kết luận sai về bản phát hành mới.</p>
+<p>Đề xuất: dùng cùng cách đã chọn ở câu 22.</p>
+<p><strong>24. Hai bên báo hai lý do khác nhau thì chọn nhóm nào?</strong> · PO, BE · Chặn</p>
+<p>Mô tả: spec ghi &quot;ưu tiên bên có lỗi; cả hai cùng lỗi thì lấy bên kết thúc trước&quot;. Biết bên nào kết thúc trước lại phải so đồng hồ của hai máy.</p>
+<p>Lý do: story 10.2 và 10.3 yêu cầu mỗi cuộc đúng một nhóm và tổng các nhóm là 100%. Cần một quy tắc không phụ thuộc đồng hồ.</p>
+<p>Đề xuất: thứ tự ưu tiên cố định server &gt; network &gt; app_sdk &gt; device_env &gt; unknown. Khi xem sâu vẫn hiện lý do của từng bên. Cần thêm bảng xếp <code>quality_fail[].reason</code> và <code>screen_share.fail_reasons</code> vào 5 nhóm, vì AC6 không đạt cũng phải có lý do.</p>
+<p><strong>25. Danh sách và chi tiết cuộc gọi hiển thị số của bên nào?</strong> · BE · Mặc định</p>
+<p>Mô tả: mỗi dòng ở 10.10 có phiên bản app và loại mạng; chi tiết ở 10.11 có timeline. Một cuộc có tới 4 report.</p>
+<p>Lý do: cần quyết hiển thị số của caller, của callee hay cả hai, và ghép timeline thế nào khi không có mốc giờ chung.</p>
+<p>Đề xuất: hiển thị theo cặp caller | callee được chọn. Timeline hiện thành hai làn song song, căn theo <code>started_at</code> đã hiệu chỉnh độ lệch đồng hồ. Máy B2, B3 chỉ hiện mốc reo.</p>
+<h2 id="ac12-độ-tin-cậy-số-liệu">AC12: độ tin cậy số liệu</h2>
+<p>Khi chỉ có dữ liệu từ SDK, mẫu số &quot;tổng số cuộc gọi thực tế&quot; chỉ là số cuộc có ít nhất một report. Cuộc không máy nào gửi được report thì không xuất hiện ở đâu, nên độ phủ cao hơn thực tế. Dashboard nên ghi rõ đây là giới hạn đã biết.</p>
+<p><strong>26. Mốc 20 cuộc mỗi platform được đếm theo cách nào?</strong> · BE · Mặc định</p>
+<p>Mô tả: phụ thuộc câu 22.</p>
+<p>Lý do: theo cách b và c, một cuộc iOS → Web được tính cho cả iOS lẫn Web, nên platform ít người dùng đạt mốc 20 cuộc sớm hơn so với cách a.</p>
+<p>Đề xuất: đếm theo đúng cách gán platform đã chọn ở câu 22.</p>
+<p><strong>27. Report của máy callee phụ bị mất có làm giảm độ phủ không?</strong> · BE · Mặc định</p>
+<p>Mô tả: B2, B3 không gửi được report, nhưng A và B1 đủ.</p>
+<p>Lý do: nếu tính, người dùng nhiều máy làm độ phủ giảm dù dữ liệu cần cho AC1–AC8 vẫn đủ.</p>
+<p>Đề xuất: không tính. Độ phủ chỉ xét report của caller và của máy callee được chọn (câu 3). Cuộc <code>busy</code> chỉ cần report của caller.</p>
+<h2 id="lỗi-trong-10-json-mẫu-của-spec-sdk">Lỗi trong 10 JSON mẫu của spec SDK</h2>
+<p>Các mẫu dùng để viết validator và test BE, nên cần SDK sửa trước khi dùng làm chuẩn.</p>
+<table><thead><tr><th>Mẫu</th><th>Vấn đề</th><th>Câu liên quan</th></tr></thead><tbody><tr><td>5, 6, 7</td><td><code>setup_ms</code> + <code>ring_ms</code> không khớp mốc <code>end</code>: 5620 ≠ 6000, 30420 ≠ 30500, 4420 ≠ 6000</td><td>29</td></tr><tr><td>6</td><td>Hết giờ 30 s, trong khi phần chữ của spec ghi 45 s</td><td>28</td></tr><tr><td>2, 4</td><td><code>instance_id …0b</code> dùng cho cả máy iOS và máy Web macOS</td><td>2</td></tr><tr><td>1, 3–8, 10</td><td><code>instance_id …0a</code> giữ nguyên qua 6 cuộc gọi khác nhau</td><td>2</td></tr><tr><td>1, 10</td><td>Cùng là caller nhưng mẫu 1 có <code>call_ack</code>, <code>answer</code> trong timeline, mẫu 10 thì không</td><td>30</td></tr><tr><td>2, 3, 4, 9</td><td>Timeline của callee không có mốc <code>ring</code></td><td>30</td></tr><tr><td>3</td><td><code>answer_pressed = true</code> nhưng timeline không có mốc <code>answer</code></td><td>32</td></tr><tr><td>Ca no_answer</td><td>Không có mẫu cho phía callee</td><td>28</td></tr></tbody></table>
+<p>Kích thước body không có vấn đề: mẫu lớn nhất 2,5 KB, trường hợp xấu nhất (32 mốc timeline, 20 lần rớt) khoảng 6 KB, dưới giới hạn 8 KB. Riêng <code>quality_fail[]</code> chưa có giới hạn số phần tử.</p>
+
+</div></section>
+<section id="spec" role="tabpanel" aria-labelledby="t-spec" hidden><div class="doc">
+<h1 id="design-spec-sdk-gửi-call-report-lên-metric-service">Design spec: SDK gửi call report lên Metric Service</h1>
+<p>Mỗi thiết bị ghi report xuống máy ngay khi có sự kiện, giữ trong một hàng đợi bền, và gửi lại cho tới khi BE xác nhận đã nhận. BE nhận idempotent nên gửi lặp không làm sai số liệu. Với thiết kế này, report chỉ mất trong các trường hợp liệt kê ở cuối tab, và lượng mất đo được.</p>
+<h2 id="mục-tiêu-và-cam-kết-giao-nhận">Mục tiêu và cam kết giao nhận</h2>
+<p>SDK giao report theo kiểu <strong>ít nhất một lần</strong>, BE tính theo kiểu <strong>đúng một lần</strong>. Gửi lặp là bình thường và không làm sai số, còn gửi thiếu thì không sửa được.</p>
+<p><strong>Thế nào là miss:</strong> một thiết bị đã tham gia cuộc gọi (bấm gọi hoặc đã reo) nhưng BE không bao giờ nhận được report <code>final</code> của thiết bị đó cho cuộc gọi đó.</p>
+<p><strong>Bốn nguyên tắc:</strong></p>
+<ol><li><p><strong>Ghi trước, gửi sau.</strong> Mọi mốc được ghi xuống bộ nhớ bền ngay lúc xảy ra. Report cuối chỉ đóng gói các mốc đã ghi, không tính lại từ bộ nhớ tạm.</p></li><li><p><strong>Không xóa cho tới khi BE xác nhận.</strong> Report nằm trong outbox tới khi nhận 2xx, hoặc tới khi hết hạn.</p></li><li><p><strong>Gửi lại ở mọi cơ hội.</strong> Ngoài retry theo thời gian, SDK gửi lại khi mở app, khi app vào foreground, và khi có mạng trở lại.</p></li><li><p><strong>BE nhận rộng, từ chối hẹp.</strong> SDK bỏ hẳn report khi nhận 4xx, nên BE chỉ trả 400 khi thiếu khoá. Field sai thì BE ghi <code>null</code> và đếm, không từ chối cả report.</p></li></ol>
+<p><strong>Phạm vi:</strong> SDK iOS, Android và Web; mỗi thiết bị một report <code>final</code> cho mỗi cuộc gọi. Ngoài phạm vi giai đoạn 1: bản gửi giữa cuộc (<code>snapshotUploads</code>), xác thực, và dữ liệu từ server.</p>
+<p><strong>Mục tiêu đề xuất:</strong> ≥ 99% report <code>final</code> tới BE trong vòng 24 h, tính trên các thiết bị mở lại app trong 7 ngày. Lượng mất được đo bằng cách ở phần Đo lượng report bị mất.</p>
+<h2 id="vòng-đời-một-report">Vòng đời một report</h2>
+<figure><svg class="diagram" viewBox="0 0 760 360" role="img" aria-label="Report chỉ rời máy khi BE đã xác nhận">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<text class="t" x="24" y="34">Report chỉ rời máy khi BE đã xác nhận</text>
+<g class="edges"><path d="M166.0 130H194.0" marker-end="url(#arr)"/><path d="M342.0 130H370.0" marker-end="url(#arr)"/><path d="M518.0 130H546.0" marker-end="url(#arr)"/><path d="M620 102V70H444V102" marker-end="url(#arr)"/><path d="M92 158V262" marker-end="url(#arr)"/><path d="M166.0 298H268V158" marker-end="url(#arr)"/><path d="M650 158V262" marker-end="url(#arr)"/><path d="M590 158V200H480V262" marker-end="url(#arr)"/><path d="M420 158V262" marker-end="url(#arr)"/></g>
+<rect class="box " x="18.0" y="102" width="148" height="56" rx="8"/><text class="b" x="92" y="126" text-anchor="middle">Ghi bản nháp</text><text class="s" x="92" y="142" text-anchor="middle">ở mọi mốc timeline</text>
+<rect class="box " x="194.0" y="102" width="148" height="56" rx="8"/><text class="b" x="268" y="126" text-anchor="middle">Chốt report</text><text class="s" x="268" y="142" text-anchor="middle">đóng băng bytes</text>
+<rect class="box " x="370.0" y="102" width="148" height="56" rx="8"/><text class="b" x="444" y="126" text-anchor="middle">Outbox</text><text class="s" x="444" y="142" text-anchor="middle">100 report, 7 ngày</text>
+<rect class="box " x="546.0" y="102" width="148" height="56" rx="8"/><text class="b" x="620" y="126" text-anchor="middle">Gửi</text><text class="s" x="620" y="142" text-anchor="middle">1–20 report mỗi lần</text>
+<rect class="box " x="18.0" y="262" width="148" height="72" rx="8"/><text class="b" x="92" y="286" text-anchor="middle">Khôi phục</text><text class="s" x="92" y="302" text-anchor="middle">lần mở app sau</text><text class="s" x="92" y="318" text-anchor="middle">APP_TERMINATED</text>
+<rect class="box bad" x="370.0" y="262" width="148" height="56" rx="8"/><text class="b" x="444" y="286" text-anchor="middle">Bỏ và đếm</text><text class="s ink" x="444" y="302" text-anchor="middle">delivery.dropped_*</text>
+<rect class="box good" x="546.0" y="262" width="148" height="56" rx="8"/><text class="b" x="620" y="286" text-anchor="middle">Xoá khỏi outbox</text><text class="s ink" x="620" y="302" text-anchor="middle">đã tới BE</text>
+<text class="s" x="532" y="62" text-anchor="middle">lỗi tạm: chờ backoff hoặc Retry-After</text><text class="s" x="100" y="214" text-anchor="start">app chết</text><text class="s" x="412" y="214" text-anchor="end">đầy hoặc quá 7 ngày</text><text class="s" x="535" y="192" text-anchor="middle">400 hoặc rejected</text><text class="s" x="658" y="214" text-anchor="start">BE xác nhận</text>
+</svg></figure>
+<p>Mọi nhánh đều kết thúc ở một trong hai chỗ: BE đã xác nhận, hoặc bị bỏ và có đếm. Không nhánh nào làm mất report trong im lặng.</p>
+<h2 id="ghi-dữ-liệu-trên-máy">Ghi dữ liệu trên máy</h2>
+<p>Recorder bật ngay khi thiết bị biết có cuộc gọi, và ghi bản nháp xuống bộ nhớ bền ở <strong>mọi mốc</strong> của timeline. Nhờ vậy app chết ở bất kỳ bước nào thì các mốc đã qua vẫn còn.</p>
+<p><strong>Khi nào bật recorder</strong></p>
+<table><thead><tr><th>Vai</th><th>Mốc bật</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Caller</td><td>Lúc người dùng bấm gọi, trước mọi bước mạng</td><td>Cuộc không rời được máy (2.8) vẫn có report</td></tr><tr><td>Callee iOS</td><td>Trong handler của PushKit, trước <code>reportNewIncomingCall</code></td><td>Không đợi SDK khởi tạo xong; app có thể vừa được đánh thức từ trạng thái tắt</td></tr><tr><td>Callee Android</td><td>Trong handler của push, trước khi hiển thị màn hình cuộc gọi</td><td>Như iOS</td></tr><tr><td>Callee Web</td><td>Lúc nhận tin mời qua socket</td><td>—</td></tr></tbody></table>
+<p><strong>Mỗi mốc ghi gì.</strong> Mỗi phần tử timeline gồm <code>e</code> (tên sự kiện), <code>t_ms</code> (ms tính từ <code>start</code>, theo đồng hồ đơn điệu) và <code>at_ms</code> (giờ thật, epoch ms). <code>t_ms</code> dùng để tính thời lượng, <code>at_ms</code> dùng để BE căn timeline giữa hai máy.</p>
+<p><strong>Đồng hồ đơn điệu phải chạy cả khi máy ngủ</strong>, nếu không thời gian reo và kết nối khi app ở nền sẽ ngắn hơn thật (5.4):</p>
+<table><thead><tr><th>Platform</th><th>Dùng</th><th>Không dùng</th></tr></thead><tbody><tr><td>iOS</td><td><code>mach_continuous_time</code></td><td><code>mach_absolute_time</code>, <code>CACurrentMediaTime</code></td></tr><tr><td>Android</td><td><code>SystemClock.elapsedRealtime</code></td><td><code>SystemClock.uptimeMillis</code></td></tr><tr><td>Web</td><td><code>performance.now()</code>; nếu chênh với <code>Date.now()</code> quá 2 s trong một cuộc thì đặt cờ <code>clock_suspect</code></td><td>Timer (<code>setTimeout</code>) để đo</td></tr></tbody></table>
+<p><strong>Sự kiện bắt buộc trong timeline:</strong> <code>start</code>, <code>call_ack</code> (caller), <code>ring</code> (callee), <code>answer</code>, <code>connected</code>, <code>first_audio</code>, <code>disconnected</code>, <code>reconnected</code>, <code>share_start</code>, <code>share_stop</code>, <code>end</code>. Bấm nhấc thì luôn ghi <code>answer</code>, kể cả khi bước sau lỗi. iOS lấy mốc <code>answer</code> và <code>end</code> từ <code>CXAnswerCallAction</code> và <code>CXEndCallAction</code>, không từ lúc SDK xử lý xong.</p>
+<p><strong>Giới hạn timeline 32 mốc.</strong> Khi vượt, bỏ các cặp <code>disconnected</code>/<code>reconnected</code> cũ nhất ở giữa. Luôn giữ <code>start</code>, <code>call_ack</code>, <code>ring</code>, <code>answer</code>, <code>connected</code>, <code>first_audio</code>, <code>end</code>. Số mốc đã bỏ ghi vào <code>timeline_dropped</code>.</p>
+<p><strong>Ghi bản nháp an toàn.</strong> Mỗi lần ghi là một thao tác nguyên tử: ghi file tạm rồi đổi tên (iOS, Android), hoặc một transaction IndexedDB (Web). Ghi lỗi (ổ đầy) thì tăng <code>persist_errors</code> và vẫn giữ bản trong bộ nhớ tạm.</p>
+<p><strong><code>instance_id</code></strong> sinh ngẫu nhiên (UUID v4) lúc bật recorder, dùng cho đúng một cuộc gọi trên một thiết bị. Không dùng lại qua các cuộc, để không thành định danh cố định của thiết bị.</p>
+<p><strong>Kẹp thời lượng</strong> nâng từ 3.600.000 ms (1 giờ) lên 86.400.000 ms (24 giờ), vì AC6 có nhóm cuộc gọi trên 60 phút.</p>
+<h2 id="outbox-hàng-đợi-bền">Outbox: hàng đợi bền</h2>
+<p>Report <code>final</code> được đóng băng thành bytes một lần rồi nằm trong outbox, được giữ qua các lần tắt app, khởi động lại máy và đăng xuất. Outbox chỉ xóa report khi BE trả 2xx, khi BE trả 4xx không thể sửa, hoặc khi report hết hạn.</p>
+<table><thead><tr><th>Thuộc tính</th><th>Giá trị</th><th>Lý do</th></tr></thead><tbody><tr><td>Nơi lưu</td><td>iOS: Application Support, loại khỏi backup. Android: bộ nhớ trong của app (file hoặc Room). Web: IndexedDB</td><td>iOS có thể xóa thư mục Caches khi thiếu dung lượng</td></tr><tr><td>Sức chứa</td><td>100 report <code>final</code> (tối đa khoảng 800 KB)</td><td>Spec cũ là 20; người dùng bấm gọi lại liên tục khi mất mạng có thể vượt 20 cuộc</td></tr><tr><td>Hạn giữ</td><td>7 ngày kể từ <code>started_at</code></td><td>Spec cũ là 24 h; người không mở app qua cuối tuần sẽ mất report. BE vẫn xếp đúng kỳ và đếm là đến muộn</td></tr><tr><td>Khi đầy</td><td>Bỏ report cũ nhất không đang gửi, tăng <code>dropped_overflow</code></td><td>Không bao giờ bỏ trong im lặng; con số đi kèm report sau (phần Đo lượng)</td></tr><tr><td>Hết hạn</td><td>Xóa, tăng <code>dropped_expired</code></td><td>Như trên</td></tr><tr><td>Đăng xuất</td><td><strong>Không</strong> xóa outbox</td><td>Report không chứa định danh người dùng, nên giữ lại không vi phạm privacy; xóa thì mất report của cuộc vừa kết thúc do bị thu hồi thiết bị (7.6)</td></tr><tr><td>Thứ tự gửi</td><td>Cũ trước, mới sau</td><td>Report cũ gần hết hạn hơn</td></tr></tbody></table>
+<p><strong>Mỗi phần tử outbox gồm:</strong> <code>body</code> (bytes đã đóng băng), <code>queued_at_ms</code>, <code>attempts</code>, <code>next_attempt_at_ms</code>, <code>last_status</code>. Mỗi lần gửi dùng lại đúng <code>body</code>, trừ các field giao nhận ở phần API (<code>sent_at_ms</code>, <code>delivery.attempt</code>) được điền lại lúc gửi.</p>
+<p><strong>Bản nháp không nằm trong outbox.</strong> Bản nháp có vùng lưu riêng, tối đa 5 bản. Một bản nháp chỉ vào outbox sau khi được chốt, hoặc khi được khôi phục sau crash.</p>
+<h2 id="khi-nào-gửi">Khi nào gửi</h2>
+<p>SDK xả outbox ở mọi thời điểm có khả năng gửi được, không chỉ lúc cuộc gọi kết thúc. Mỗi lần xả gửi các report đã tới <code>next_attempt_at_ms</code>, cũ trước.</p>
+<table><thead><tr><th>Sự kiện</th><th>SDK làm gì</th></tr></thead><tbody><tr><td>Cuộc gọi kết thúc (mọi lý do)</td><td>Chốt số, chấm verdict, đóng băng report, đưa vào outbox, xả ngay</td></tr><tr><td>App khởi động hoặc SDK khởi tạo</td><td>Khôi phục bản nháp còn sót (phần Crash), rồi xả</td></tr><tr><td>App vào foreground</td><td>Xả</td></tr><tr><td>Có mạng trở lại</td><td>Xả. iOS: <code>NWPathMonitor</code>; Android: <code>ConnectivityManager</code>; Web: sự kiện <code>online</code></td></tr><tr><td>Tới hạn retry</td><td>Xả (phần Retry)</td></tr><tr><td>Web đóng hoặc tải lại trang</td><td>Gửi bằng <code>keepalive</code> (phần Web)</td></tr></tbody></table>
+<p><strong>Khi app ở nền:</strong></p>
+<ul><li><p>iOS: cuộc gọi kết thúc lúc app ở nền thì xin thêm thời gian bằng <code>beginBackgroundTask</code> để gửi xong. Không kịp thì để lại cho lần mở app sau.</p></li><li><p>Android: đặt một việc WorkManager có điều kiện có mạng, để hệ điều hành tự gửi kể cả khi app đã đóng.</p></li></ul>
+<p><strong>Không gửi lúc đang thiết lập cuộc gọi</strong>, từ lúc bấm gọi hoặc bấm nhấc tới <code>connected</code>, để không tranh mạng với signaling. Trong cuộc và sau cuộc thì được gửi, vì mỗi report chỉ vài KB.</p>
+<p><strong>Mỗi lúc chỉ một lần xả.</strong> Các sự kiện trên có thể tới cùng lúc, nên SDK dùng một khoá để không gửi cùng một report hai lần song song. Gửi lặp vẫn an toàn với BE, khoá chỉ để đỡ tốn mạng.</p>
+<h2 id="api">API</h2>
+<p>Một endpoint nhận từ 1 tới 20 report trong một request, trả kết quả cho từng report. SDK chỉ bỏ một report khi BE nói rõ report đó không thể nhận; mọi lỗi khác đều được gửi lại.</p>
+<p><strong>Request</strong></p>
+<pre><code>POST https://&lt;metric-host&gt;/v1/call-reports
+Content-Type: application/json          (Web dự phòng: text/plain)
+Không cookie, không header tuỳ biến
+
+{
+  &quot;reports&quot;: [ { ...report theo schema SDK... }, ... ]   // 1–20 report, body ≤ 64 KB
+}</code></pre>
+<p><code>&lt;metric-host&gt;</code> truyền vào SDK lúc khởi tạo theo môi trường (dev, pilot, prod). Không dùng header tuỳ biến để request từ Web giữ được dạng đơn giản nhất; thông tin platform và phiên bản đã có trong body.</p>
+<p><strong>Field mới trong mỗi report (ngoài schema SDK hiện tại)</strong></p>
+<table><thead><tr><th>Field</th><th>Ý nghĩa</th><th>Dùng để</th></tr></thead><tbody><tr><td><code>sent_at_ms</code></td><td>Giờ thật của máy lúc gửi request này</td><td>BE ước lượng độ lệch đồng hồ = giờ BE nhận − <code>sent_at_ms</code> (sai số cỡ một lượt mạng), rồi hiệu chỉnh <code>dialed_at_ms</code>, <code>rang_at_ms</code>, <code>timeline[].at_ms</code> (AC2, AC8, AC10)</td></tr><tr><td><code>timeline[].at_ms</code></td><td>Giờ thật của từng mốc</td><td>Căn timeline hai máy, gộp gián đoạn hai bên cùng ghi</td></tr><tr><td><code>recovered</code></td><td><code>true</code> nếu report được chốt từ bản nháp sau crash</td><td>Tách số liệu ước lượng khỏi số liệu đo được</td></tr><tr><td><code>delivery</code></td><td><code>attempt</code>, <code>queued_at_ms</code>, <code>dropped_overflow</code>, <code>dropped_expired</code>, <code>dropped_rejected</code>, <code>persist_errors</code></td><td>Đo lượng report bị mất</td></tr></tbody></table>
+<p><strong>Response 200</strong></p>
+<pre><code>{ &quot;results&quot;: [ { &quot;i&quot;: 0, &quot;status&quot;: &quot;accepted&quot; },
+               { &quot;i&quot;: 1, &quot;status&quot;: &quot;duplicate&quot; },
+               { &quot;i&quot;: 2, &quot;status&quot;: &quot;rejected&quot;, &quot;error&quot;: &quot;missing call_id&quot; } ] }</code></pre>
+<p>Cả ba trạng thái đều làm SDK xóa report khỏi outbox. <code>duplicate</code> nghĩa là BE đã có report này, coi như gửi thành công. <code>rejected</code> chỉ xảy ra khi thiếu khoá: <code>schema_version</code>, <code>call_id</code>, <code>role</code>, <code>instance_id</code>, <code>final</code>, <code>started_at</code>. Field khác sai kiểu hoặc có mã lạ thì BE ghi <code>null</code>, vẫn trả <code>accepted</code> và tự đếm.</p>
+<p><strong>Mã HTTP và hành vi SDK</strong></p>
+<table><thead><tr><th>HTTP</th><th>Ý nghĩa</th><th>SDK làm gì</th></tr></thead><tbody><tr><td>200</td><td>Xem <code>results</code> từng report</td><td>Xóa các report có trong <code>results</code></td></tr><tr><td>400</td><td>Body không phải JSON hoặc không có mảng <code>reports</code></td><td>Chỉ có thể do lỗi SDK: xóa, tăng <code>dropped_rejected</code></td></tr><tr><td>413</td><td>Body quá 64 KB</td><td>Chia đôi batch rồi gửi lại; còn một report mà vẫn 413 thì xóa, tăng <code>dropped_rejected</code></td></tr><tr><td>401, 403, 404, 405</td><td>Cấu hình sai (host, đường dẫn, xác thực sau này)</td><td><strong>Giữ</strong>, thử lại ở lần mở app sau. Lỗi cấu hình không được làm mất dữ liệu</td></tr><tr><td>408, 429, 5xx, mất mạng, timeout</td><td>Lỗi tạm thời</td><td>Giữ, retry theo backoff; có <code>Retry-After</code> thì đợi ít nhất chừng đó</td></tr></tbody></table>
+<p><strong>Timeout phía SDK:</strong> kết nối 10 s, cả request 30 s.</p>
+<p><strong>BE nhận idempotent.</strong> Khoá là <code>call_id + role + instance_id</code>. Report <code>final</code> thay report không <code>final</code>; hai report <code>final</code> cùng khoá thì giữ bản đầu và trả <code>duplicate</code> cho bản sau. BE lưu <code>received_at</code> để đếm dữ liệu đến muộn.</p>
+<p><strong>CORS:</strong> cho phép <code>POST</code> và <code>OPTIONS</code> từ danh sách domain của app Web, header <code>Content-Type</code>, không credentials. BE nhận cả <code>text/plain</code> chứa JSON để dùng được <code>sendBeacon</code> (phần Web).</p>
+<h2 id="retry-và-backoff">Retry và backoff</h2>
+<p>Giới hạn retry theo <strong>tuổi của report</strong> (7 ngày), không theo số lần thử. Spec hiện tại dừng sau 5 lần thử trong khoảng 31 giây (1 + 2 + 4 + 8 + 16 s). Với giới hạn đó, một lần server deploy hay một lần mất sóng dài hơn nửa phút đã đủ khiến report phải chờ tới lần mở app sau.</p>
+<p><strong>Công thức chờ trước lần thử thứ n:</strong></p>
+<pre><code class="language-latex">\text{delay}_n = \text{random}\big(0,\ \min(300\,\text{s},\ 1\,\text{s} \times 2^{\,n-1})\big)</code></pre>
+<p>Mức trần tăng dần 1, 2, 4, 8, 16, 32, 64, 128, 256 s rồi giữ ở 300 s. Thời gian chờ thật là ngẫu nhiên từ 0 tới mức trần, để sau một lần server sập, hàng nghìn máy không cùng gửi lại một lúc.</p>
+<p><strong>Quy tắc</strong></p>
+<ol><li><p>Có <code>Retry-After</code> thì chờ bằng số lớn hơn giữa <code>Retry-After</code> và thời gian chờ theo công thức.</p></li><li><p>Các sự kiện mở app, vào foreground, có mạng trở lại thì gửi ngay, bỏ qua thời gian chờ, nhưng không đặt lại bộ đếm <code>attempts</code>.</p></li><li><p>Không có số lần thử tối đa. Report chỉ rời outbox khi được BE xác nhận, bị từ chối hẳn, hoặc quá 7 ngày.</p></li><li><p>Khi app ở nền, không chạy bộ hẹn giờ của SDK để đỡ tốn pin. Android dựa vào WorkManager; iOS và Web chờ tới lần vào foreground hoặc mở app sau.</p></li><li><p><code>attempts</code> và <code>queued_at_ms</code> được lưu cùng report, nên không bị đặt lại khi app khởi động lại.</p></li></ol>
+<h2 id="crash-và-khôi-phục-bản-nháp">Crash và khôi phục bản nháp</h2>
+<p>Lần khởi tạo SDK sau, mọi bản nháp chưa chốt được chốt với <code>end.reason = APP_TERMINATED</code> và đưa vào outbox. Kết quả cuộc gọi phụ thuộc app chết ở bước nào.</p>
+<table><thead><tr><th>App chết lúc</th><th><code>outcome.answer</code></th><th><code>verdict.dropped</code></th><th>BE xử lý</th></tr></thead><tbody><tr><td>Caller, trước <code>call_ack</code> hoặc khi đang reo</td><td><code>system_error</code></td><td><code>null</code></td><td>Tính vào lỗi hệ thống (AC3), nhóm device_env (AC10)</td></tr><tr><td>Callee, đang reo, chưa bấm gì</td><td><code>system_error</code>, <code>answer_pressed = false</code></td><td><code>null</code></td><td>Không chọn máy này làm máy callee nếu có máy khác; không phải cuộc rớt</td></tr><tr><td>Sau khi bấm nhấc, trước <code>connected</code></td><td><code>system_error</code>, <code>answer_pressed = true</code></td><td><code>null</code>, <code>connect_ok = false</code></td><td>Kết nối thất bại (AC4)</td></tr><tr><td>Trong cuộc</td><td><code>answered</code></td><td><code>true</code></td><td>Cuộc rớt (AC7, 7.5)</td></tr></tbody></table>
+<p><strong>Các field ước lượng.</strong> Không biết giờ chết thật, nên mốc <code>end</code> lấy bằng mốc được lưu gần nhất, và <code>talk_ms</code> tính tới mốc đó. Report có <code>recovered = true</code> và <code>end.estimated = true</code> để BE không dùng các thời lượng này cho p50/p95. Chất lượng (AC6) chỉ chấm nếu bản nháp đã có đủ 10 s mẫu.</p>
+<p><strong>Không khôi phục hai lần.</strong> Chốt bản nháp và đưa vào outbox là một thao tác nguyên tử. Nếu app chết giữa chừng, lần sau làm lại từ đầu và ra cùng một report với cùng khoá, nên BE vẫn chỉ đếm một lần.</p>
+<p><strong>Không khôi phục cuộc đang diễn ra.</strong> Nếu app được đánh thức lại cho chính <code>call_id</code> của bản nháp (ví dụ push tới lại), SDK tiếp tục ghi vào bản nháp đó thay vì chốt nó.</p>
+<h2 id="riêng-cho-web">Riêng cho Web</h2>
+<p>Trên Web, report dễ mất nhất ở lúc đóng tab, vì trang có thể bị huỷ trước khi một thao tác bất đồng bộ (ghi IndexedDB, đợi response) kịp xong. Vì vậy lúc đóng tab, SDK vừa gửi vừa giữ một bản sao đồng bộ, và gửi lại ở lần mở trang sau.</p>
+<p><strong>Khi <code>pagehide</code> trong lúc có cuộc gọi:</strong></p>
+<ol><li><p>Cúp máy và chốt report trong bộ nhớ, <code>end.reason = LOCAL_HANGUP</code>.</p></li><li><p>Ghi bản sao vào <code>localStorage</code> (đồng bộ, xong ngay).</p></li><li><p>Gửi bằng <code>fetch(..., {keepalive: true})</code> với <code>Content-Type: text/plain</code>. Loại này không cần preflight CORS, nên không bị chặn khi trang đang đóng. Nếu <code>fetch</code> ném lỗi thì dùng <code>navigator.sendBeacon</code> với cùng body.</p></li><li><p>Không đợi response. Lần mở trang sau, SDK chuyển bản sao từ <code>localStorage</code> sang outbox và gửi lại. Nếu lần trước đã tới nơi, BE trả <code>duplicate</code>.</p></li></ol>
+<p>Giới hạn: tổng các request <code>keepalive</code> đang bay của một trang tối đa 64 KB, nên lúc đóng tab chỉ gửi report của cuộc vừa kết thúc; phần còn lại của outbox để lần sau.</p>
+<p><strong>Khi <code>visibilitychange</code> thành <code>hidden</code>:</strong> xả outbox (không cúp máy). Safari trên iOS có thể không phát <code>pagehide</code> khi người dùng chuyển app rồi hệ điều hành đóng tab, nên đây là cơ hội cuối để gửi.</p>
+<p><strong>Nhiều tab:</strong> mỗi tab có <code>instance_id</code> riêng cho mỗi cuộc gọi, và BE coi mỗi tab là một máy. Outbox dùng chung trong IndexedDB của origin. Chỉ một tab được xả outbox một lúc, nhờ Web Locks API (<code>navigator.locks.request</code>).</p>
+<p><strong>Lưu trữ:</strong> outbox và bản nháp nằm trong IndexedDB. Trình duyệt ẩn danh hoặc chặn lưu trữ thì giữ trong bộ nhớ tạm và tăng <code>persist_errors</code>. SDK nhúng trên trang của merchant thì dữ liệu nằm theo origin của merchant: report chỉ được gửi bù khi người dùng quay lại đúng trang đó.</p>
+<h2 id="đo-lường-report-bị-mất">Đo lường report bị mất</h2>
+<p>Mất mát không đo được thì không biết cơ chế trên có hiệu quả không, và độ phủ AC12 không đáng tin. Có hai nguồn: SDK tự khai báo những gì nó biết đã bỏ, và BE suy ra phần mất mà SDK không biết.</p>
+<p><strong>1. Mất mà SDK biết.</strong> Mỗi report mang khối <code>delivery</code> với các bộ đếm cộng dồn từ lần gửi thành công trước. SDK đặt lại bộ đếm sau khi BE xác nhận report mang nó.</p>
+<table><thead><tr><th>Bộ đếm</th><th>Tăng khi</th></tr></thead><tbody><tr><td><code>dropped_overflow</code></td><td>Outbox đầy, bỏ report cũ nhất</td></tr><tr><td><code>dropped_expired</code></td><td>Report quá 7 ngày chưa gửi được</td></tr><tr><td><code>dropped_rejected</code></td><td>BE trả 400, 413 cho một report, hoặc <code>rejected</code></td></tr><tr><td><code>persist_errors</code></td><td>Ghi bản nháp hoặc outbox xuống bộ nhớ bền bị lỗi</td></tr></tbody></table>
+<p><strong>2. Mất mà SDK không biết</strong> (gỡ app, xoá dữ liệu, không bao giờ mở lại). BE ước lượng bằng <strong>tỷ lệ cuộc thiếu một bên</strong>: với cuộc <code>answered</code>, chắc chắn phải có report của cả caller lẫn máy callee đã nhấc. Thiếu bên nào là bằng chứng bên đó đã mất report. Tính theo platform và <code>sdk_version</code> của bên còn lại để biết platform nào mất nhiều.</p>
+<p><strong>3. BE theo dõi thêm:</strong></p>
+<ul><li><p>Độ trễ giao nhận = <code>received_at</code> − <code>queued_at_ms</code> (đã hiệu chỉnh độ lệch đồng hồ), p50 và p95.</p></li><li><p>Phân bố <code>delivery.attempt</code> của report tới nơi.</p></li><li><p>Tỷ lệ <code>duplicate</code>, số report <code>rejected</code> theo lý do, số field bị ép về <code>null</code> theo tên field.</p></li><li><p>Tỷ lệ report có <code>recovered = true</code> theo platform (đại diện cho tỷ lệ crash trong cuộc gọi).</p></li></ul>
+<p>Không dùng số thứ tự report theo thiết bị để phát hiện lỗ hổng: một bộ đếm tăng dần giữ qua nhiều cuộc sẽ thành định danh cố định của thiết bị, điều story cấm.</p>
+<h2 id="các-trường-hợp-vẫn-có-thể-mất">Các trường hợp vẫn có thể mất</h2>
+<p>Thiết kế này không chặn được các trường hợp dưới đây, nhưng mọi trường hợp đều nhìn thấy được qua một trong hai nguồn đo ở phần trước.</p>
+<table><thead><tr><th>Trường hợp</th><th>Vì sao mất</th><th>Nhìn thấy qua</th></tr></thead><tbody><tr><td>Gỡ app hoặc xoá dữ liệu app trước khi gửi được</td><td>Outbox bị xoá cùng app</td><td>Tỷ lệ cuộc thiếu một bên</td></tr><tr><td>Không mở lại app trong 7 ngày</td><td>Report hết hạn</td><td><code>dropped_expired</code> khi mở lại; không mở nữa thì qua tỷ lệ thiếu một bên</td></tr><tr><td>Web: trình duyệt crash và không quay lại đúng trang</td><td>Request <code>keepalive</code> không chạy, bản sao nằm trong origin không được mở lại</td><td>Tỷ lệ cuộc thiếu một bên</td></tr><tr><td>Web ẩn danh hoặc chặn lưu trữ</td><td>Outbox chỉ sống trong bộ nhớ tạm</td><td><code>persist_errors</code></td></tr><tr><td>Hơn 100 cuộc chưa gửi được</td><td>Outbox đầy</td><td><code>dropped_overflow</code></td></tr><tr><td>Mạng chặn host của Metric Service (firewall công ty, trình chặn quảng cáo)</td><td>Request không bao giờ tới BE, report hết hạn</td><td><code>dropped_expired</code>. Giảm bằng cách đặt host trung tính, không chứa các chữ như <code>metric</code>, <code>telemetry</code>, <code>analytics</code> mà danh sách chặn hay nhắm tới</td></tr><tr><td>Push không tới máy callee</td><td>Máy không biết có cuộc gọi nên không có gì để gửi</td><td>Không phải lỗi giao nhận; AC2 tính là không reo. Chỉ dữ liệu từ server mới tách được</td></tr></tbody></table>
+<h2 id="thay-đổi-so-với-spec-sdk-hiện-tại">Thay đổi so với spec SDK hiện tại</h2>
+<table><thead><tr><th>Điểm</th><th>Spec SDK hiện tại</th><th>Design này</th><th>Lý do</th></tr></thead><tbody><tr><td>Endpoint</td><td><code>POST /metrics</code>, một report</td><td><code>POST /v1/call-reports</code>, 1–20 report, kết quả từng report</td><td>Có version; xả outbox nhanh khi mở app</td></tr><tr><td>Retry</td><td>5 lần: 1, 2, 4, 8, 16 s</td><td>Backoff có jitter, trần 300 s, không giới hạn số lần</td><td>Sự cố dài hơn 31 s không còn làm report phải chờ lần mở app sau</td></tr><tr><td>Hàng đợi</td><td>20 report, 24 h</td><td>100 report, 7 ngày</td><td>Người dùng không mở app qua cuối tuần vẫn không mất report</td></tr><tr><td>4xx</td><td>Bỏ mọi 4xx</td><td>Chỉ bỏ khi BE nói rõ không nhận được; 401, 403, 404, 405 thì giữ</td><td>Lỗi cấu hình không làm mất dữ liệu</td></tr><tr><td>BE trả 400</td><td>Khi report cuối thiếu field</td><td>Chỉ khi thiếu khoá</td><td>Một field lệch schema không làm mất cả report</td></tr><tr><td>Lưu bản nháp</td><td>Lúc bắt đầu, khi đã nối, mỗi lần rớt, mỗi 30 s</td><td>Ở mọi mốc timeline và mỗi 30 s</td><td>App chết giữa bấm nhấc và kết nối không còn mất mốc nhấc</td></tr><tr><td>Timeline</td><td><code>t_ms</code>, ≤ 32 mốc, không nói cách cắt</td><td>Thêm <code>at_ms</code>; danh sách sự kiện cố định; luôn giữ các mốc chính</td><td>Ghép hai máy; không mất mốc reo, nhấc</td></tr><tr><td>Đồng hồ</td><td>&quot;Đơn điệu&quot;, không nói loại</td><td>Loại chạy cả khi máy ngủ, theo từng platform</td><td>Thời gian đúng khi app ở nền (5.4)</td></tr><tr><td><code>instance_id</code></td><td>Không định nghĩa; mẫu giữ nguyên qua nhiều cuộc</td><td>Ngẫu nhiên mới cho mỗi cuộc trên mỗi thiết bị</td><td>Không thành định danh cố định (10.12)</td></tr><tr><td>Kẹp thời lượng</td><td>1 giờ</td><td>24 giờ</td><td>AC6 có nhóm cuộc trên 60 phút</td></tr><tr><td>Field mới</td><td>—</td><td><code>sent_at_ms</code>, <code>timeline[].at_ms</code>, <code>recovered</code>, <code>end.estimated</code>, <code>delivery</code>, <code>timeline_dropped</code></td><td>Ước lượng lệch đồng hồ, đo lượng mất</td></tr><tr><td>Web đóng tab</td><td><code>fetch</code> + <code>keepalive</code></td><td>Thêm bản sao trong <code>localStorage</code>, <code>text/plain</code>, dự phòng <code>sendBeacon</code></td><td>Không phụ thuộc việc request kịp xong</td></tr><tr><td>Đăng xuất</td><td>Không nói</td><td>Không xoá outbox</td><td>Report không chứa định danh người dùng</td></tr></tbody></table>
+<p>Các câu hỏi còn mở về nội dung report (cách tính AC, quy tắc ghép hai bên) nằm ở tab <a href="#qa" data-tab="qa">Câu hỏi cho BE</a>.</p>
+
+</div></section>
+</main>
+<script>
+(function(){
+  function show(id){
+    if(id!=='qa'&&id!=='spec') id='qa';
+    document.querySelectorAll('section[role=tabpanel]').forEach(function(s){s.hidden=s.id!==id});
+    document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===id)});
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-tab]'); if(!el) return;
+    e.preventDefault(); history.replaceState(null,'','#'+el.dataset.tab); show(el.dataset.tab); window.scrollTo(0,0);
+  });
+  show(location.hash.slice(1));
+  window.addEventListener('load',function(){
+    if(!window.katex) return;
+    document.querySelectorAll('code.language-latex').forEach(function(c){
+      var d=document.createElement('div'); d.className='math';
+      try{katex.render(c.textContent,d,{displayMode:true,throwOnError:false}); c.parentNode.replaceWith(d);}catch(err){}
+    });
+  });
+})();
+</script>
+</body>
+</html>
