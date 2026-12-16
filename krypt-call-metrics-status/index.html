@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krypt Call Metrics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~760px), status-first; tables scroll in their own boxes; diagrams as inline SVG/HTML on tokens */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #17202b;
+  --muted: #5a6675;
+  --line: #dde2e8;
+  --soft: #eef1f5;
+  --accent: #1f6f8b;
+  --good: #1d8a52;
+  --plan: #2f63c7;
+  --warn: #b7791f;
+  --bad: #c2413a;
+  --code-bg: #eceff4;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #18202a; --fg: #e4e9ef; --muted: #98a4b3; --line: #2a3542; --soft: #1f2833;
+    --accent: #5cb6d4; --good: #4cc185; --plan: #7aa2f0; --warn: #e0a84a; --bad: #ef7a72; --code-bg: #232d39;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #18202a; --fg: #e4e9ef; --muted: #98a4b3; --line: #2a3542; --soft: #1f2833;
+  --accent: #5cb6d4; --good: #4cc185; --plan: #7aa2f0; --warn: #e0a84a; --bad: #ef7a72; --code-bg: #232d39;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 820px; margin: 0 auto; padding-block: 40px 72px; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.meta { color: var(--muted); font-size: 0.9rem; display: flex; gap: 8px; flex-wrap: wrap; }
+code { font-family: var(--font-mono); font-size: 0.84em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+.lead { font-size: 1.05rem; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--soft); white-space: nowrap; }
+td.id { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.nowrap { white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.done { color: var(--good); }
+.pill.plan { color: var(--plan); }
+.pill.todo { color: var(--muted); border-style: dashed; }
+ol, ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figcaption { color: var(--muted); font-size: 0.82rem; }
+.diagram { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 12px; }
+.diagram svg { display: block; min-width: 640px; width: 100%; height: auto; font-family: var(--font-body); }
+.d-ink { fill: var(--fg); } .d-quiet { fill: var(--muted); }
+.d-edge { stroke: var(--muted); fill: none; stroke-width: 1.25; }
+.d-arrow { fill: var(--muted); }
+.d-done { fill: var(--good); fill-opacity: .08; stroke: var(--good); stroke-width: 2; }
+.d-plan { fill: var(--plan); fill-opacity: .08; stroke: var(--plan); stroke-width: 2; }
+.d-todo { fill: none; stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 5 4; }
+
+/* Dashboard mock */
+.mock { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 18px; font-size: 0.82rem; }
+.mock-filter { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; color: var(--fg); }
+.mock h4 { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.grid { display: grid; gap: 10px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile.hero { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.tile .k { color: var(--muted); font-size: 0.74rem; }
+.tile .v { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .t { font-weight: 600; }
+.cells { display: flex; gap: 4px; }
+.cell { width: 18px; height: 11px; border-radius: 3px; border: 1px solid; }
+.c-good { border-color: var(--good); background: color-mix(in srgb, var(--good) 22%, transparent); }
+.c-warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.c-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 22%, transparent); }
+.c-none { border-color: var(--muted); border-style: dashed; }
+.heat { overflow-x: auto; }
+.heat table { font-size: 0.78rem; min-width: 560px; }
+.heat td, .heat th { padding: 4px; border: 0; text-align: center; background: none; text-transform: none; letter-spacing: 0; }
+.heat td:first-child, .heat th:first-child { text-align: left; font-weight: 600; color: var(--fg); }
+.heat td span { display: block; border-radius: 3px; border: 1px solid; padding: 2px 0; }
+.rows { display: flex; flex-direction: column; gap: 3px; }
+.row { display: flex; justify-content: space-between; gap: 8px; }
+.row b { font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--good); }
+.dot.ref { background: var(--line); }
+.bars { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; align-items: center; color: var(--muted); }
+.bar { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.flow span.s { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 4px; padding: 2px 8px; }
+.note { color: var(--muted); font-size: 0.76rem; }
+@media (max-width: 640px) {
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 1.6rem; }
+}
+</style>
+
+</head>
+<body>
+<main>
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow">Báo cáo trạng thái · BE</span>
+    <h1>Krypt Call Metrics: báo cáo trạng thái</h1>
+    <div class="meta"><span>16/12/2026</span><span>·</span><span>Ted</span></div>
+  </header>
+
+  <section>
+    <h2>Tóm tắt</h2>
+    <p class="lead">Đường dữ liệu từ SDK vào Redis đã chạy. Phần chốt cuộc gọi vào Postgres và tính AC1–AC12 đã có spec và plan, sắp implement. Dashboard Grafana chưa làm.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Phần</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
+        <tbody>
+          <tr><td>Spec report của SDK (schema v1, bản 2026-12-15)</td><td><span class="pill done">Xong</span></td><td>Web SDK gửi đủ 3 pha <code>ringing</code>, <code>snapshot</code>, <code>final</code>. iOS chưa implement.</td></tr>
+          <tr><td>Luật tính AC từ report</td><td><span class="pill done">Xong</span></td><td><code>docs/call-metrics-ac-qa.md</code>, tạm theo spec SDK. Còn 7 câu chờ chốt (mục cuối).</td></tr>
+          <tr><td>API <code>POST /metrics</code> (DTO 3 pha, body 32 KB)</td><td><span class="pill done">Xong</span></td><td>PR #23 đã merge vào <code>develop</code>. Swagger đã cập nhật, đã gửi doc cho team SDK.</td></tr>
+          <tr><td>Lưu report vào Redis (mỗi máy 1 bản, final thắng)</td><td><span class="pill plan">Đã có plan</span></td><td>Code và test xong (unit 120, e2e 90 pass) trên nhánh <code>feat/metrics-redis-store</code>, chưa mở PR.</td></tr>
+          <tr><td>Finalizer: chốt cuộc gọi từ Redis sang Postgres</td><td><span class="pill plan">Đã có plan</span></td><td>Spec <code>2026-12-16-call-metrics-finalizer-ac-design.md</code>, plan 7 task.</td></tr>
+          <tr><td>Hàm SQL tính AC1–AC12 cho Grafana</td><td><span class="pill plan">Đã có plan</span></td><td>Nằm trong cùng plan (task 6).</td></tr>
+          <tr><td>Dashboard Grafana</td><td><span class="pill todo">Chưa làm</span></td><td>Spec riêng, phác bố cục trước rồi mới build. Dashboard Prometheus cũ đã bỏ.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <h2>Timeline và kế hoạch</h2>
+    <p>Mỗi phần đi theo cùng một quy trình: spec → plan → code có test → review → PR vào <code>develop</code>. Chỗ nào spec SDK chưa rõ thì ghi vào Q&amp;A, làm tạm theo spec SDK, không chặn việc code.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ngày</th><th>Đã làm</th></tr></thead>
+        <tbody>
+          <tr><td class="nowrap">13/11 – 02/12</td><td>Đợt 1: API <code>POST /metrics</code>, metric Prometheus, log report, API nội bộ, sửa lỗ hổng image (PR #15 – #19)</td></tr>
+          <tr><td class="nowrap">15/12</td><td>Theo spec SDK mới: nhận 3 pha <code>ringing</code>, <code>snapshot</code>, <code>final</code> (PR #23 đã merge). Lưu report vào Redis, mỗi máy 1 bản (xong code, chưa mở PR)</td></tr>
+          <tr><td class="nowrap">16/12</td><td>Q&amp;A 17 câu về luật tính AC, spec và plan cho finalizer, Postgres, hàm SQL AC1–AC12. Chốt bố cục dashboard</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Kế hoạch tiếp theo</strong>, theo thứ tự:</p>
+    <ol>
+      <li>Implement plan finalizer và hàm SQL: 7 task, mỗi task có test riêng.</li>
+      <li>Mở PR nhánh <code>feat/metrics-redis-store</code> (Redis store, finalizer, SQL) vào <code>develop</code>.</li>
+      <li>Làm với DevOps: Postgres instance, user chỉ đọc cho Grafana, chạy migration khi deploy.</li>
+      <li>Spec dashboard Grafana: phác bố cục để duyệt, rồi build panel từ các hàm SQL.</li>
+      <li>Chốt 7 câu còn mở (G1–G7) với SDK, iOS, PO; đổi luật thì chấm lại dữ liệu cũ.</li>
+      <li>Sau đó: xác thực cho API public, rate limit trả 429.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Câu hỏi về report SDK đã chốt</h2>
+    <p>Có 17 câu về cách nhận, ghép và chấm report đã có câu trả lời. Chỗ nào khác nhau thì tạm theo spec SDK. Bản đầy đủ có giải thích và ví dụ nằm ở <code>docs/call-metrics-ac-qa.md</code>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Câu hỏi</th><th>Trả lời đang áp dụng</th></tr></thead>
+        <tbody>
+          <tr><td class="id">A1</td><td>SDK gửi report nào, khi nào?</td><td>Mỗi máy gửi <code>ringing</code> 1 lần khi reo, <code>snapshot</code> mỗi 2 s từ lúc reo, và <code>final</code> khi kết thúc (<code>final</code> được gửi lại tối đa 7 ngày). Mỗi lần gửi mang toàn bộ số liệu tính tới lúc đó.</td></tr>
+          <tr><td class="id">A2</td><td>Report thuộc máy nào, cuộc nào?</td><td>Khoá <code>call_id</code> + <code>role</code> + <code>instance_id</code>. Callee đăng nhập trên 2 máy thì cuộc có 3 khoá.</td></tr>
+          <tr><td class="id">A3</td><td>Một máy gửi nhiều report, giữ bản nào?</td><td>Mỗi khoá giữ 1 bản: <code>final</code> thắng; không có <code>final</code> thì giữ bản có <code>report_seq</code> lớn nhất.</td></tr>
+          <tr><td class="id">A4</td><td>App crash thì có <code>final</code> không?</td><td>Có, nhưng đến muộn: lần mở app sau, SDK gửi <code>final</code> với <code>APP_TERMINATED</code>. Đã kiểm thử trên Web, iOS chưa.</td></tr>
+          <tr><td class="id">B1</td><td>Khi nào chốt một cuộc gọi?</td><td>Khi 5 phút liền không có report mới của cuộc đó. Finalizer chạy mỗi 30 s.</td></tr>
+          <tr><td class="id">B2</td><td>Chốt rồi mà report vẫn đến?</td><td>Chấm lại và ghi đè kết quả cũ. Số liệu kỳ cũ có thể đổi trong 8 ngày; cuộc được đánh dấu <code>late</code>.</td></tr>
+          <tr><td class="id">C1</td><td>Ghép report thành cuộc thế nào?</td><td>Mọi report cùng <code>call_id</code> là một cuộc. Mỗi máy dùng report sau cùng, ưu tiên <code>final</code>.</td></tr>
+          <tr><td class="id">C2</td><td>Callee nhiều máy, chấm theo máy nào?</td><td>AC2 dùng máy reo sớm nhất. AC4–AC8 dùng máy đã nhấc máy.</td></tr>
+          <tr><td class="id">C3</td><td>Thiếu hẳn report một bên?</td><td>AC1, AC4, AC6 tính không đạt (<code>missing_report</code>).</td></tr>
+          <tr><td class="id">C4</td><td>Có <code>snapshot</code> nhưng không có <code>final</code>?</td><td>Dùng số đo mới nhất. Chỉ tính là rớt khi có bằng chứng (<code>not_recovered</code>).</td></tr>
+          <tr><td class="id">C5</td><td>Chỉ có <code>ringing</code>?</td><td>Chỉ dùng được cho AC2 (đã reo).</td></tr>
+          <tr><td class="id">D1</td><td>Ai chấm đạt/không đạt?</td><td>SDK chấm (<code>verdict</code>). BE không chấm lại, chỉ gộp hai bên và tính những gì cần đến hai máy hoặc nhiều cuộc.</td></tr>
+          <tr><td class="id">D2</td><td>Ngưỡng nằm ở đâu?</td><td>SDK và BE giữ giống nhau, không có API lấy config. BE đánh dấu report có ngưỡng lệch.</td></tr>
+          <tr><td class="id">D4</td><td>Gộp hai bên thế nào?</td><td>Đạt khi cả hai bên đạt. Rớt khi một trong hai bên báo rớt.</td></tr>
+          <tr><td class="id">E1</td><td>Cuộc thuộc ngày, tuần nào?</td><td>Theo <code>started_at</code> của caller, giờ Việt Nam, tuần bắt đầu từ thứ 2.</td></tr>
+          <tr><td class="id">E2</td><td>Lọc theo platform?</td><td>Cuộc web gọi ios được tính cho cả web lẫn ios. Có xem theo cặp, ví dụ <code>ios-web</code>.</td></tr>
+          <tr><td class="id">E3</td><td>Bao nhiêu cuộc mới kết luận?</td><td>Tối thiểu 20 cuộc mỗi platform mỗi kỳ, ít hơn thì hiện "Chưa đủ dữ liệu".</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Công thức AC</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>AC</th><th>Đo gì</th><th>Công thức</th><th>Mục tiêu (Đạt / Không đạt)</th></tr></thead>
+        <tbody>
+          <tr><td class="id">AC1</td><td>Cuộc gọi tốt</td><td>Cuộc kết nối được, chất lượng đạt, không rớt / cuộc đã nhấc máy</td><td>≥ 90% / &lt; 85%</td></tr>
+          <tr><td class="id">AC2</td><td>Gọi tới được người nhận</td><td>Máy người nhận reo trong 3 s / cuộc gọi đi</td><td>≥ 98% / &lt; 95%; reo p95 ≤ 1.5 s / &gt; 3 s</td></tr>
+          <tr><td class="id">AC3</td><td>Nhấc máy</td><td>Phân bố 6 kết quả trên cuộc đã tới người nhận</td><td>Lỗi hệ thống ≤ 1% / &gt; 2%</td></tr>
+          <tr><td class="id">AC4</td><td>Kết nối thành công</td><td>Hai bên nghe nhau trong 2 s / cuộc đã nhấc máy</td><td>≥ 97% / &lt; 95%</td></tr>
+          <tr><td class="id">AC5</td><td>Thời gian kết nối</td><td>p50, p95 từ lúc nhấc máy tới lúc có tiếng</td><td>p95 ≤ 2 s / &gt; 3 s</td></tr>
+          <tr><td class="id">AC6</td><td>Chất lượng</td><td>Âm thanh, video, chia sẻ màn hình đạt / cuộc kết nối và nói ≥ 10 s</td><td>MOS trung bình ≥ 4.0; tỷ lệ đạt chưa chốt</td></tr>
+          <tr><td class="id">AC7</td><td>Rớt cuộc</td><td>Cuộc bị rớt / cuộc kết nối thành công</td><td>≤ 1%</td></tr>
+          <tr><td class="id">AC8</td><td>Kết nối lại</td><td>Lần nối lại trong 30 s / lần mất kết nối</td><td>≥ 90%; p95 ≤ 3 s / &gt; 5 s</td></tr>
+          <tr><td class="id">AC9</td><td>Platform, phiên bản tệ nhất</td><td>AC1 theo platform và <code>app_build</code>, thấp nhất lên đầu</td><td>Theo AC gốc</td></tr>
+          <tr><td class="id">AC10</td><td>Lý do thất bại</td><td>Mỗi cuộc thất bại vào 1 nhóm: network, device_env, app_sdk, server, unknown</td><td><code>unknown</code> ≤ 10%</td></tr>
+          <tr><td class="id">AC11</td><td>Độ ổn định</td><td>4 kỳ gần nhất của AC2, AC4, AC6, AC7, AC8</td><td>Ổn định khi cả 4 kỳ Đạt</td></tr>
+          <tr><td class="id">AC12</td><td>Độ tin cậy số liệu</td><td>Cuộc có đủ report hai bên / cuộc BE nhận</td><td>≥ 85% / &lt; 70%; ≥ 20 cuộc mỗi kỳ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>BE: Redis → Postgres → Grafana</h2>
+    <p>BE nhận report vào Redis, chốt từng cuộc gọi sang Postgres, rồi Grafana tính AC bằng SQL. Ba phần đầu đã chạy; finalizer và Postgres đã có plan; dashboard Grafana chưa làm.</p>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 760 348" role="img" aria-label="SDK, API và Redis đã chạy; finalizer, Postgres và Grafana chưa có" font-size="11.5">
+          <defs><marker id="be-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker></defs>
+          <text x="28" y="32" font-size="15" font-weight="600" class="d-ink">Nửa đầu đã chạy: SDK → API → Redis; finalizer và Grafana chưa có</text>
+          <g class="d-edge">
+            <path d="M236 104H276" marker-end="url(#be-arrow)"/>
+            <path d="M484 104H524" marker-end="url(#be-arrow)"/>
+            <path d="M628 148V204" marker-end="url(#be-arrow)"/>
+            <path d="M524 248H484" marker-end="url(#be-arrow)"/>
+            <path d="M276 248H236" marker-end="url(#be-arrow)"/>
+          </g>
+          <rect x="28" y="60" width="208" height="88" rx="8" class="d-done"/>
+          <text x="40" y="84" font-size="13" font-weight="600" class="d-ink">SDK (Web, iOS)</text>
+          <text x="40" y="100" class="d-ink">ringing, snapshot 2 s, final</text>
+          <text x="40" y="116" class="d-ink">toàn bộ số liệu mỗi lần gửi</text>
+          <text x="40" y="132" class="d-quiet">Web đã gửi; iOS chưa làm</text>
+          <rect x="276" y="60" width="208" height="88" rx="8" class="d-done"/>
+          <text x="288" y="84" font-size="13" font-weight="600" class="d-ink">API POST /metrics</text>
+          <text x="288" y="100" class="d-ink">validate DTO, body ≤ 32 KB</text>
+          <text x="288" y="116" class="d-ink">trả accepted / ignored / 503</text>
+          <text x="288" y="132" class="d-quiet">Xong: PR #23 đã merge</text>
+          <rect x="524" y="60" width="208" height="88" rx="8" class="d-done"/>
+          <text x="536" y="84" font-size="13" font-weight="600" class="d-ink">Redis (AOF)</text>
+          <text x="536" y="100" class="d-ink">1 bản mỗi máy, final thắng</text>
+          <text x="536" y="116" class="d-ink">ZSET last_seen, TTL 8 ngày</text>
+          <text x="536" y="132" class="d-quiet">Xong: chờ mở PR</text>
+          <rect x="524" y="204" width="208" height="88" rx="8" class="d-plan"/>
+          <text x="536" y="228" font-size="13" font-weight="600" class="d-ink">Finalizer, mỗi 30 s</text>
+          <text x="536" y="244" class="d-ink">chốt cuộc im lặng 5 phút</text>
+          <text x="536" y="260" class="d-ink">gộp verdict của hai bên</text>
+          <text x="536" y="276" class="d-quiet">Có plan, sắp làm</text>
+          <rect x="276" y="204" width="208" height="88" rx="8" class="d-plan"/>
+          <text x="288" y="228" font-size="13" font-weight="600" class="d-ink">Postgres</text>
+          <text x="288" y="244" class="d-ink">calls: 1 dòng mỗi cuộc</text>
+          <text x="288" y="260" class="d-ink">hàm SQL tính AC1–AC12</text>
+          <text x="288" y="276" class="d-quiet">Có plan, sắp làm</text>
+          <rect x="28" y="204" width="208" height="88" rx="8" class="d-todo"/>
+          <text x="40" y="228" font-size="13" font-weight="600" class="d-ink">Grafana</text>
+          <text x="40" y="244" class="d-ink">panel gọi hàm SQL</text>
+          <text x="40" y="260" class="d-ink">lọc kỳ, platform, cặp</text>
+          <text x="40" y="276" class="d-quiet">Chưa làm: spec riêng</text>
+          <text x="256" y="96" text-anchor="middle" class="d-quiet">POST</text>
+          <text x="504" y="96" text-anchor="middle" class="d-quiet">Lua</text>
+          <text x="620" y="180" text-anchor="end" class="d-quiet">đọc theo last_seen</text>
+          <text x="504" y="240" text-anchor="middle" class="d-quiet">ghi</text>
+          <text x="256" y="240" text-anchor="middle" class="d-quiet">SQL</text>
+          <rect x="28" y="316" width="12" height="12" rx="3" class="d-done"/><text x="48" y="326" class="d-ink">Xong</text>
+          <rect x="104" y="316" width="12" height="12" rx="3" class="d-plan"/><text x="124" y="326" class="d-ink">Có plan, sắp làm</text>
+          <rect x="248" y="316" width="12" height="12" rx="3" class="d-todo" style="stroke-dasharray:3 2"/><text x="268" y="326" class="d-ink">Chưa làm</text>
+        </svg>
+      </div>
+      <figcaption>Luồng dữ liệu BE · 6 phần, trạng thái ngày 2026-12-16</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Redis</strong> hứng lượng ghi lớn: mỗi máy gửi <code>snapshot</code> mỗi 2 s, nhưng chỉ cần giữ bản mới nhất. Script Lua ghi đè trong một bước, và ghi giờ nhận vào <code>calls:last_seen</code>.</li>
+      <li><strong>Finalizer</strong> mỗi 30 s lấy các cuộc đã 5 phút không có report mới, ghép report của hai bên, ghi 1 dòng vào bảng <code>calls</code>. Report đến muộn thì cuộc được chấm lại.</li>
+      <li><strong>Postgres</strong> giữ report gốc và kết quả từng cuộc. Các hàm <code>ac_report</code>, <code>ac_rank</code>, <code>ac_stability</code> tính AC theo ngày, tuần, tháng, lọc theo platform và cặp platform.</li>
+      <li><strong>Grafana</strong> chỉ gọi các hàm trên. Đổi ngưỡng chỉ cần sửa bảng <code>ac_targets</code>, không phải deploy.</li>
+    </ul>
+
+    <h3>Vì sao AC không tính bằng Prometheus</h3>
+    <p>AC cần biết từng cuộc gọi, còn Prometheus chỉ giữ số đếm cộng dồn theo thời gian. Bảng dưới là các yêu cầu của AC mà Prometheus không đáp ứng được.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Yêu cầu của AC</th><th>Prometheus</th><th>Postgres</th></tr></thead>
+        <tbody>
+          <tr><td>Ghép report caller và callee của cùng một cuộc (AC1, AC4, AC6, AC7)</td><td>Không giữ từng cuộc. Dùng <code>call_id</code> làm label thì mỗi cuộc sinh một series mới, bộ nhớ tăng không giới hạn</td><td>1 dòng mỗi cuộc, ghép theo <code>call_id</code></td></tr>
+          <tr><td>Mỗi máy gửi <code>snapshot</code> mỗi 2 s, mỗi cuộc chỉ được đếm 1 lần</td><td>Counter cộng mỗi report, nên một cuộc bị đếm nhiều lần</td><td>Chỉ đếm kết quả cuối của mỗi cuộc</td></tr>
+          <tr><td>Report đến muộn (tới 7 ngày) phải sửa số của kỳ cũ</td><td>Ghi theo giờ nhận, không sửa được số đã ghi</td><td>Xếp kỳ theo <code>started_at</code>, chấm lại và ghi đè</td></tr>
+          <tr><td>Mẫu số khác nhau từng AC, lọc "cuộc có ít nhất 1 máy iOS"</td><td>Khó, phải tính sẵn mọi tổ hợp label</td><td><code>WHERE</code> và <code>count(col)</code> bỏ qua cuộc không xét</td></tr>
+          <tr><td>p95 tính trên giá trị từng cuộc</td><td>Xấp xỉ theo bucket cố định của histogram</td><td><code>percentile_cont</code> trên giá trị thật</td></tr>
+          <tr><td>Xem sâu tới danh sách cuộc theo mã lỗi (AC10)</td><td>Không có dữ liệu từng cuộc</td><td>View <code>failed_calls</code></td></tr>
+          <tr><td>Restart service không mất số</td><td>Counter nằm trong RAM, về 0 khi restart</td><td>Lưu trên đĩa</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prometheus vẫn được giữ cho metric vận hành: số report nhận theo pha, số report bị từ chối, lỗi ghi Redis, độ trễ của finalizer.</p>
+  </section>
+
+  <section>
+    <h2>Dashboard đã chốt</h2>
+    <p>Dashboard trả lời trước một câu: Krypt Call đã ổn định chưa. Sau đó người xem đi dần xuống chi tiết: kỳ nào không đạt, chỉ số nào kéo xuống, rồi nguyên nhân. Bố cục đã chốt; dựng trên Grafana là spec riêng, làm sau finalizer.</p>
+    <figure>
+      <div class="mock" aria-label="Wireframe dashboard Krypt Call gồm bốn phần">
+        <div class="mock-filter">Kỳ: Ngày | Tuần | Tháng · Từ ngày · Platform: Tổng / Web / iOS · Kỳ đang xem: Tuần 50</div>
+
+        <h4>1 · Tổng quan: Krypt Call có ổn định không? (AC11, AC1, AC2, AC12)</h4>
+        <div class="grid g4">
+          <div class="tile hero"><span class="k">AC11 · Kết luận</span><span class="v">Gần ổn định</span><span>Web đạt; Tổng, iOS chưa đủ 4 kỳ đạt liên tiếp</span></div>
+          <div class="tile"><span class="t">Tổng</span><div class="cells"><i class="cell c-good"></i><i class="cell c-good"></i><i class="cell c-warn"></i><i class="cell c-good"></i><i class="cell c-good"></i><i class="cell c-good"></i></div><span>3/4 kỳ gần nhất đạt</span><span class="k">tệ nhất R3 Rớt · cần thêm 1 kỳ</span></div>
+          <div class="tile"><span class="t">Web</span><div class="cells"><i class="cell c-good"></i><i class="cell c-good"></i><i class="cell c-good"></i><i class="cell c-good"></i><i class="cell c-good"></i><i class="cell c-good"></i></div><span>4/4 kỳ gần nhất đạt</span><span class="k">Ổn định</span></div>
+          <div class="tile"><span class="t">iOS</span><div class="cells"><i class="cell c-none"></i><i class="cell c-good"></i><i class="cell c-bad"></i><i class="cell c-warn"></i><i class="cell c-good"></i><i class="cell c-good"></i></div><span>2/4 kỳ gần nhất đạt</span><span class="k">tệ nhất R2 MOS · cần thêm 2 kỳ</span></div>
+        </div>
+        <div class="grid g3">
+          <div class="tile"><span class="t">AC1 · Tỷ lệ cuộc gọi tốt</span><span class="v">91,2%</span><span class="k">mục tiêu ≥ 90% · 1.240 cuộc</span></div>
+          <div class="tile"><span class="t">AC2 · Tổng cuộc gọi (tham khảo)</span><span class="v">1.380</span><span class="k">kết nối 1.240 · không nhấc 110 · lỗi 30</span></div>
+          <div class="tile"><span class="t">AC12 · Số liệu có đáng tin không?</span><span class="v">88%</span><span class="k">có report cả hai bên · mục tiêu ≥ 85%</span></div>
+        </div>
+
+        <h4>2 · Ổn định theo kỳ (AC11): platform × kỳ</h4>
+        <div class="heat">
+          <table>
+            <thead><tr><th></th><th>Tuần 45</th><th>Tuần 46</th><th>Tuần 47 ▲</th><th>Tuần 48</th><th>Tuần 49</th><th>Tuần 50</th></tr></thead>
+            <tbody>
+              <tr><td>Tổng</td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-warn">R3 Rớt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td></tr>
+              <tr><td>Web</td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td></tr>
+              <tr><td>iOS</td><td><span class="c-none">–</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-bad">R2 MOS</span></td><td><span class="c-warn">R3 Rớt</span></td><td><span class="c-good">Đạt</span></td><td><span class="c-good">Đạt</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <span class="note">▸ Chi tiết R1–R3 theo kỳ · ▸ Nhật ký theo kỳ · ▲ có bản phát hành · – dưới 20 cuộc, không kết luận</span>
+
+        <h4>3 · Ba câu hỏi chất lượng (AC2–AC8)</h4>
+        <div class="grid g3">
+          <div class="tile"><span class="t">R1 · Gọi có được không?</span><div class="rows">
+            <div class="row"><span><i class="dot"></i>AC2 gọi tới được</span><b>98,6%</b></div>
+            <div class="row"><span><i class="dot"></i>AC2 bấm gọi → reo, p95</span><b>1,2 s</b></div>
+            <div class="row"><span><i class="dot"></i>AC4 nghe được nhau trong T s</span><b>97,3%</b></div>
+            <div class="row"><span><i class="dot"></i>AC5 kết nối, p95</span><b>1,8 s</b></div>
+            <div class="row"><span><i class="dot"></i>AC3 lỗi trước khi nhấc máy</span><b>0,6%</b></div>
+          </div><span class="k">Biểu đồ 8 kỳ: p50, p95 thời gian</span></div>
+          <div class="tile"><span class="t">R2 · Nghe có rõ không?</span><div class="rows">
+            <div class="row"><span><i class="dot"></i>AC6 đạt chất lượng</span><b>91,4%</b></div>
+            <div class="row"><span><i class="dot"></i>AC6 MOS trung bình</span><b>4,1</b></div>
+            <div class="row"><span><i class="dot ref"></i>Delay p95 (tham khảo)</span><b>180 ms</b></div>
+            <div class="row"><span><i class="dot ref"></i>Loss trung bình (tham khảo)</span><b>0,8%</b></div>
+            <div class="row"><span><i class="dot ref"></i>Jitter p95 (tham khảo)</span><b>22 ms</b></div>
+          </div><span class="k">Biểu đồ 8 kỳ: MOS, loss</span></div>
+          <div class="tile"><span class="t">R3 · Đang nói có bị ngắt không?</span><div class="rows">
+            <div class="row"><span><i class="dot"></i>AC7 rớt cuộc</span><b>0,7%</b></div>
+            <div class="row"><span><i class="dot"></i>AC8 nối lại trong Y s</span><b>92%</b></div>
+            <div class="row"><span><i class="dot"></i>AC8 nối lại, p95</span><b>2,6 s</b></div>
+          </div><span class="k">Biểu đồ 8 kỳ: rớt, nối lại</span></div>
+        </div>
+        <span class="note">Mỗi chỉ số có ngưỡng, giải thích, đường 8 kỳ và số cuộc. Tham khảo thêm: thời lượng cuộc p50, tổng số phút gọi.</span>
+
+        <h4>4 · Tìm nguyên nhân (thu gọn, mở khi cần)</h4>
+        <div class="grid g3">
+          <div class="tile"><span class="t">AC1 · Vì sao cuộc gọi không tốt</span><div class="bars">
+            <span>Rớt cuộc</span><i class="bar" style="width:100%"></i>
+            <span>MOS thấp</span><i class="bar" style="width:69%"></i>
+            <span>Không kết nối</span><i class="bar" style="width:44%"></i>
+            <span>Thiếu report</span><i class="bar" style="width:31%"></i>
+          </div></div>
+          <div class="tile"><span class="t">AC4 · Kết nối hỏng ở bước nào</span><div class="bars">
+            <span>Bước 1</span><i class="bar" style="width:100%"></i>
+            <span>Bước 2</span><i class="bar" style="width:57%"></i>
+            <span>Bước 3</span><i class="bar" style="width:43%"></i>
+            <span>Bước 4</span><i class="bar" style="width:21%"></i>
+          </div></div>
+          <div class="tile"><span class="t">AC3 · Kết thúc trước khi nói</span><div class="bars">
+            <span>Không nhấc máy</span><i class="bar" style="width:100%"></i>
+            <span>Từ chối</span><i class="bar" style="width:62%"></i>
+            <span>Người gọi huỷ</span><i class="bar" style="width:49%"></i>
+            <span>Máy bận</span><i class="bar" style="width:25%"></i>
+            <span>Lỗi hệ thống</span><i class="bar" style="width:13%"></i>
+          </div></div>
+        </div>
+        <div class="grid g3">
+          <div class="tile" style="grid-column: span 2"><span class="t">AC10 · Lý do thất bại: bấm để xem sâu</span>
+            <div class="flow"><span class="s">Nhóm lỗi</span>→<span class="s">Mã lỗi</span>→<span class="s">Danh sách cuộc</span>→<span class="s">Timeline 1 cuộc</span></div>
+            <span class="k">Chỉ hiện ID cuộc ngẫu nhiên, không có thông tin người dùng</span></div>
+          <div class="tile"><span class="t">AC9 · Nền tảng, phiên bản tệ nhất</span><div class="rows">
+            <div class="row"><span>1. iOS · app 2.3</span><b>84%</b></div>
+            <div class="row"><span>2. Web · Safari 17</span><b>87%</b></div>
+            <div class="row"><span>3. Web · Chrome 131</span><b>93%</b></div>
+          </div></div>
+        </div>
+        <span class="note">Số trong hình chỉ để minh hoạ bố cục. Nhóm dưới 20 cuộc hiện mờ.</span>
+      </div>
+      <figcaption>Bố cục dashboard đã chốt · số liệu chỉ để minh hoạ</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Phần</th><th>Trả lời câu hỏi</th><th>AC</th><th>Grafana đọc từ</th></tr></thead>
+        <tbody>
+          <tr><td>1 Tổng quan</td><td>Ổn định chưa? Kỳ này tốt không? Số có đáng tin không?</td><td>AC11, AC1, AC2, AC12</td><td><code>ac_stability</code>, <code>ac_report</code></td></tr>
+          <tr><td>2 Ổn định theo kỳ</td><td>Kỳ nào, platform nào không đạt, vì chỉ số nào</td><td>AC11</td><td><code>ac_stability</code></td></tr>
+          <tr><td>3 Ba câu hỏi chất lượng</td><td>Gọi có được? Nghe có rõ? Đang nói có bị ngắt?</td><td>AC2–AC8</td><td><code>ac_report</code></td></tr>
+          <tr><td>4 Tìm nguyên nhân</td><td>Vì sao cuộc không tốt, hỏng ở bước nào, nền tảng nào tệ nhất</td><td>AC1, AC3, AC4, AC9, AC10</td><td><code>ac_report</code>, <code>ac_rank</code>, view <code>failed_calls</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Bộ lọc chung:</strong> kỳ ngày, tuần hoặc tháng (giờ Việt Nam, tuần bắt đầu thứ Hai), platform, kỳ đang xem. Một cuộc web–iOS được tính cho cả hai platform.</li>
+      <li><strong>Ổn định (AC11):</strong> một platform ổn định khi 4 kỳ gần nhất liên tiếp đều đạt. Ô nào không đạt ghi luôn chỉ số gây ra, ví dụ "R3 Rớt".</li>
+      <li><strong>Ít dữ liệu:</strong> dưới 20 cuộc mỗi platform mỗi kỳ thì ghi "–", không kết luận đạt hay không.</li>
+      <li><strong>Ngưỡng</strong> nằm trong bảng <code>ac_targets</code>; đổi ngưỡng không cần deploy.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Câu hỏi còn mở</h2>
+    <p>Còn 7 câu chờ chốt. BE đang làm theo cách tạm ghi trong bảng, nên không câu nào chặn việc implement. Đổi cách làm sau này chỉ cần sửa luật và chấm lại dữ liệu cũ.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Câu hỏi</th><th>Đang làm tạm</th><th>Ai chốt</th></tr></thead>
+        <tbody>
+          <tr><td class="id">G1</td><td>Snapshot gửi từ lúc reo hay từ lúc kết nối?</td><td>Nhận cả hai; xét <code>connect.outcome</code> để biết đã kết nối chưa</td><td>SDK, iOS, BE</td></tr>
+          <tr><td class="id">G2</td><td>Hết giờ chờ thì caller nhận <code>call_rejected</code> hay <code>no_answer</code>?</td><td><code>CALL_REJECTED</code> sau khi hết giờ chờ tính là <code>no_answer</code></td><td>Server</td></tr>
+          <tr><td class="id">G3</td><td>Web và iOS xếp <code>end.category</code> khác nhau ở 4 mã</td><td>Dùng category SDK gửi</td><td>SDK web, iOS</td></tr>
+          <tr><td class="id">G4</td><td>Mất media bao lâu thì tính là một lần gián đoạn: 1.5 s hay 2 s?</td><td>1.5 s</td><td>PO, iOS</td></tr>
+          <tr><td class="id">G5</td><td>Thiếu bằng chứng rớt (không có <code>final</code>): có tính vào mẫu số AC7 không?</td><td>Chỉ tính rớt khi có bằng chứng</td><td>PO</td></tr>
+          <tr><td class="id">G6</td><td>Ngưỡng tỷ lệ đạt chất lượng của AC6 và của video</td><td>Chỉ hiển thị số, chưa chấm Đạt / Không đạt</td><td>PO</td></tr>
+          <tr><td class="id">G7</td><td>iOS chưa implement, nhiều hành vi cần xác nhận</td><td>Theo hành vi của Web</td><td>iOS</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>
